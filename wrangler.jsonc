@@ -1,0 +1,22 @@
+{
+  "name": "flamvy",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-10",
+  "workers_dev": true,
+  "rules": [
+    {
+      "type": "Text",
+      "globs": [
+        "**/*.html"
+      ],
+      "fallthrough": true
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "flamvy-waitlist",
+      "database_id": "03ad7dfc-8d7b-4af1-adac-ac0e3d1549d6"
+    }
+  ]
+}
