@@ -4,6 +4,7 @@
 .thumbs{display:flex;flex-wrap:wrap;gap:8px}
 .thumbs button[aria-pressed="true"]{background:#111;color:#fff;border-color:#111}
 
+.review-jump{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0;border:0;background:transparent;color:#a43b00;text-decoration:underline;text-underline-offset:3px}
 .reviews{border-top:1px solid #e7e4df;margin-top:32px;padding-top:18px}
 .reviews h2{margin:0 0 8px}.reviews form{display:grid;gap:12px;max-width:520px;margin:16px 0}
 .reviews fieldset{border:0;padding:0;margin:0}.reviews legend{font-weight:600}
@@ -128,9 +129,9 @@ const items=products.map(({img,back,...product},i)=>{
   <button type="button" id="back" data-view="back" aria-pressed="false">Dos</button>
   ${x.originalFront?'<button type="button" data-view="originalFront" aria-pressed="false">Original de face</button>':''}
   ${x.originalBack?'<button type="button" data-view="originalBack" aria-pressed="false">Original de dos</button>':''}
-</div></div><section><p class="muted">FLAMVY / ${x.gender}</p><h1>${x.name}</h1><p id="price" class="price">${money(prices[x.cat][0])}</p><p class="muted">Prix envisagé TTC</p><div class="tier"><button class="active" data-tier="0">CORE</button><button data-tier="1">PREMIUM</button></div><p class="muted">Maquettes sur mannequin communes aux deux gammes.</p><p>Couleur : <strong>${x.color}</strong></p><div class="swatches">${variants.map(v=>`<a class="${v.i===x.i?'active':''}" href="#article/${v.i}" style="background:${colors[v.color]}" title="${v.color}" aria-label="${v.color}"></a>`).join('')}</div>${x.gender!=='Accessoires'?'<h3>Taille envisagée</h3><div class="sizes">'+['XS','S','M','L','XL'].map(t=>`<button>${t}</button>`).join('')+'</div>':''}<div class="note">Collection en développement. Les visuels, matières et déclinaisons définitives seront confirmés avant le lancement. Aucun achat disponible.</div><p><a class="join" href="#attente">Être informé du lancement</a></p></section></div>
-<section class="reviews" aria-labelledby="reviews-title">
-  <h2 id="reviews-title">Avis clients</h2>
+</div></div><section><p class="muted">FLAMVY / ${x.gender}</p><h1>${x.name}</h1><button type="button" class="review-jump" aria-controls="product-reviews"><span aria-hidden="true">★</span> Avis clients</button><p id="price" class="price">${money(prices[x.cat][0])}</p><p class="muted">Prix envisagé TTC</p><div class="tier"><button class="active" data-tier="0">CORE</button><button data-tier="1">PREMIUM</button></div><p class="muted">Maquettes sur mannequin communes aux deux gammes.</p><p>Couleur : <strong>${x.color}</strong></p><div class="swatches">${variants.map(v=>`<a class="${v.i===x.i?'active':''}" href="#article/${v.i}" style="background:${colors[v.color]}" title="${v.color}" aria-label="${v.color}"></a>`).join('')}</div>${x.gender!=='Accessoires'?'<h3>Taille envisagée</h3><div class="sizes">'+['XS','S','M','L','XL'].map(t=>`<button>${t}</button>`).join('')+'</div>':''}<div class="note">Collection en développement. Les visuels, matières et déclinaisons définitives seront confirmés avant le lancement. Aucun achat disponible.</div><p><a class="join" href="#attente">Être informé du lancement</a></p></section></div>
+<section id="product-reviews" class="reviews" aria-labelledby="reviews-title">
+  <h2 id="reviews-title" tabindex="-1">Avis clients</h2>
   <p data-review-summary aria-live="polite">Chargement des avis…</p>
   <ul class="review-list" data-review-list></ul>
   <details>
@@ -158,7 +159,14 @@ viewButtons.forEach(button=>button.onclick=()=>{
   photo.alt=x.name+' '+x.color+', '+viewDescriptions[view];
   viewButtons.forEach(other=>other.setAttribute('aria-pressed',String(other===button)));
 });main.querySelectorAll('.sizes button').forEach(b=>b.onclick=()=>{main.querySelectorAll('.sizes button').forEach(t=>t.classList.remove('active'));b.classList.add('active')});
-  setupReviews(main.querySelector('.reviews'), x.cat+'-'+collectionSlugs[x.gender]);
+  const reviews=main.querySelector('#product-reviews');
+  main.querySelector('.review-jump').onclick=()=>{
+    const title=reviews.querySelector('h2');
+    reviews.style.scrollMarginTop=document.querySelector('header').offsetHeight+16+'px';
+    title.focus({preventScroll:true});
+    reviews.scrollIntoView({block:'start'});
+  };
+  setupReviews(reviews, x.cat+'-'+collectionSlugs[x.gender]);
 }
 
 function setupReviews(section, product){
