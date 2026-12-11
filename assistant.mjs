@@ -68,7 +68,7 @@ La liste d’attente permet d’être prévenu du lancement. Contact ouvre un e-
 Pour renvoyer vers une page, écris simplement la référence d’article sous la forme FL-01-H, ou les mots Liste d’attente ou Contact. N’invente jamais de références ni de liens.
 Catalogue (référence | collection | modèle | coloris | prix CORE / PREMIUM) :
 ${catalog}`;
-    const result = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', {
+    const result = await env.AI.run('@cf/meta/llama-3.2-3b-instruct', {
       messages: [{ role: 'system', content: facts }, { role: 'user', content: question }],
       max_tokens: 220,
       temperature: 0.2
