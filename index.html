@@ -63,6 +63,37 @@
 .brand-photo{position:relative}
 .brand-layer{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
 .brand-layer[hidden]{display:none}
+
+.product-visual{min-width:0}
+.product-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px;padding:14px 0;border-top:1px solid #e7e4df}
+.product-options p{margin:0 0 8px}
+.product-options .swatches{gap:4px;margin:0}
+.product-options .swatches a{position:relative;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:4px;background:none;box-shadow:none}
+.product-options .swatches a::before{content:'';width:30px;height:30px;border-radius:50%;background:var(--swatch);border:1px solid #999}
+.product-options .swatches a.active::before{outline:2px solid #161616;outline-offset:3px}
+.product-options .tier{margin-bottom:8px;flex-wrap:wrap}
+.product-options .tier button{padding-inline:9px}
+.product-price{display:flex;align-items:baseline;gap:8px}
+.product-photo-zoom{position:absolute;inset:0;width:100%;border:0;background:transparent;cursor:zoom-in;text-align:right}
+.product-photo-zoom span{position:absolute;bottom:10px;right:10px;background:#fff;color:#161616;padding:10px 12px;border:1px solid #d6d3cd}
+.photo-dialog{width:min(94vw,960px);max-width:100%;padding:0;border:0;background:#fff}
+.photo-dialog::backdrop{background:#161616d9}
+.photo-dialog-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:10px}
+.photo-dialog-bar div{display:flex;align-items:center;gap:6px}
+.photo-dialog-bar button{min-width:44px;min-height:44px;border:1px solid #ddd;background:#fff;color:#161616}
+.photo-dialog-viewport{height:min(68dvh,700px);overflow:auto;overscroll-behavior:contain;background:#f4f1ed}
+.photo-dialog-viewport img{display:block;width:var(--photo-zoom,100%);max-width:none;height:auto;margin:auto}
+.product-followup{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;margin-top:32px;padding-top:24px;border-top:1px solid #e7e4df}
+.product-followup .reviews{margin:0;padding:0;border:0}
+.product-launch{background:#f5f3ef;padding:20px;align-self:start}
+.product-launch h2{margin:0}
+@media(max-width:750px){
+  .product-detail{display:flex;flex-direction:column;gap:16px}
+  .product-heading{order:-1}
+  .product-heading h1{margin-bottom:0}
+  .product-followup{grid-template-columns:1fr}
+  .product-launch{grid-row:1}
+}
 </style></head><body><div class="launch">DROP 001 — En préparation · <a href="#attente">Rejoindre la liste d’attente</a></div><header><div class="top"><a class="logo" href="#accueil"><b>F</b>LAMVY</a><nav id="nav"><a href="#accueil">Accueil</a><a href="#Homme">Homme</a><a href="#Femme">Femme</a><a href="#Accessoires">Accessoires</a><a href="/contact">Contact</a></nav><input id="search" type="search" placeholder="Rechercher un article" aria-label="Rechercher un article"></div></header><main id="main"></main><section class="wait" id="attente" aria-labelledby="wait-title"><p class="muted">DROP 001 — THE BEGINNING</p><h2 id="wait-title">Sois parmi les premiers.</h2><p>Reçois les nouvelles de FLAMVY et l’annonce du lancement. Aucun achat ni paiement.</p><form name="flamvy-waitlist" method="POST" action="/merci" ><input type="hidden" name="form-name" value="flamvy-waitlist"><input type="hidden" name="politique-version" value="2026-12-10"><input type="hidden" name="consentement-texte" value="J’accepte que FLAMVY utilise mon adresse e-mail pour m’envoyer ses nouvelles et l’annonce de son lancement, conformément à la politique de confidentialité."><p class="hidden"><label>Ne pas remplir <input name="bot-field"></label></p><label for="email">Adresse e-mail</label><input id="email" name="email" type="email" autocomplete="email" required placeholder="ton@email.be"><label class="consent"><input type="checkbox" id="consent" name="consentement" value="oui" required><span>J’accepte que FLAMVY utilise mon adresse e-mail pour m’envoyer ses nouvelles et l’annonce de son lancement, conformément à la <a href="/confidentialite">politique de confidentialité</a>. (obligatoire)</span></label><small>Inscription volontaire et gratuite. Tu peux te désinscrire à tout moment. <a href="/confidentialite">Confidentialité et désinscription</a>.</small><button type="submit" id="join" disabled>Rejoindre la liste</button><p id="form-status" role="status" aria-live="polite">Les inscriptions ouvriront après validation de la politique de confidentialité.</p></form><div class="wait-ok hidden" id="wait-ok" tabindex="-1"><h3>Merci, c’est noté !</h3><p>Ton adresse a bien été ajoutée à la liste d’attente FLAMVY. Tu recevras les nouvelles et l’annonce du lancement du DROP 001.</p></div></section><footer>FLAMVY — Made to stand out. · Collection en préparation · <a href="/confidentialite">Confidentialité</a></footer><script>const products=[
   {"name": "T-shirts manches courtes", "gender": "Homme", "color": "Noir", "img": "catalogue/0-homme/originaux/noir-face.jpeg", "cat": 0, "back": "catalogue/0-homme/originaux/noir-dos.jpeg"},
   {"name": "T-shirts manches courtes", "gender": "Femme", "color": "Noir", "img": "catalogue/0-femme/originaux/noir-face.jpeg", "cat": 0, "back": "catalogue/0-femme/originaux/noir-dos.jpeg"},
@@ -205,7 +236,11 @@ function route(){
   }
   if(hash==='attente'){
     if(!main.innerHTML) home();
-    requestAnimationFrame(()=>document.getElementById('attente').scrollIntoView());
+    requestAnimationFrame(()=>{
+      const waitlist=document.getElementById('attente');
+      waitlist.style.scrollMarginTop=document.querySelector('header').offsetHeight+16+'px';
+      waitlist.scrollIntoView();
+    });
     return;
   }
   currentDetail=null;
@@ -298,28 +333,46 @@ function detail(model,selected){
   nav(gender);
   main.innerHTML=`
 <a href="#${gender}" class="muted">← Retour à la collection ${gender}</a>
-<div class="detail">
-  <div data-gallery></div>
-  <section>
+<div class="detail product-detail">
+  <div class="product-visual">
+    <div data-gallery></div>
+    <div class="product-options">
+      <div>
+        <p>Couleur · <strong data-selected-color aria-live="polite"></strong></p>
+        <div class="swatches" role="group" aria-label="Coloris">
+          ${variants.map(v=>`<a href="${articleLink(v,model)}" style="--swatch:${colors[v.color]}" title="${v.color}" aria-label="${v.color}" data-color="${v.color}"></a>`).join('')}
+        </div>
+      </div>
+      <div>
+        <p>Gamme</p>
+        <div class="tier" role="group" aria-label="Gamme">
+          <button type="button" class="active" data-tier="0" aria-pressed="true"><img src="/media/flamvy-core.webp" alt=""> CORE</button>
+          <button type="button" data-tier="1" aria-pressed="false"><img src="/media/flamvy-flamme.webp" alt=""> PREMIUM</button>
+        </div>
+        <p class="muted" data-branding-label aria-live="polite">Marquage CORE · Flamme seule</p>
+        <div class="product-price"><p id="price" class="price">${money(prices[cat][0])}</p><p class="muted">Prix envisagé TTC</p></div>
+      </div>
+    </div>
+    ${gender!=='Accessoires'?'<h3>Taille envisagée</h3><div class="sizes">'+['XS','S','M','L','XL'].map(t=>`<button>${t}</button>`).join('')+'</div>':''}
+  </div>
+  <section class="product-heading">
     <p class="muted">FLAMVY / ${gender} · Article n° ${reference}</p>
     <h1>${name}</h1>
     <button type="button" class="review-jump" aria-controls="product-reviews"><span aria-hidden="true">★</span> Avis clients</button>
-    <p id="price" class="price">${money(prices[cat][0])}</p>
-    <p class="muted">Prix envisagé TTC</p>
-    <div class="tier" role="group" aria-label="Gamme">
-      <button type="button" class="active" data-tier="0" aria-pressed="true"><img src="/media/flamvy-core.webp" alt=""> CORE</button>
-      <button type="button" data-tier="1" aria-pressed="false"><img src="/media/flamvy-flamme.webp" alt=""> PREMIUM</button>
-    </div>
-    <p class="muted" data-branding-label aria-live="polite">Marquage CORE · Flamme seule</p>
-    <p>Couleur : <strong data-selected-color aria-live="polite"></strong></p>
-    <div class="swatches" role="group" aria-label="Coloris">
-      ${variants.map(v=>`<a href="${articleLink(v,model)}" style="background:${colors[v.color]}" title="${v.color}" aria-label="${v.color}" data-color="${v.color}"></a>`).join('')}
-    </div>
-    ${gender!=='Accessoires'?'<h3>Taille envisagée</h3><div class="sizes">'+['XS','S','M','L','XL'].map(t=>`<button>${t}</button>`).join('')+'</div>':''}
-    <div class="note">Collection en développement. Les visuels, matières et déclinaisons définitives seront confirmés avant le lancement. Aucun achat disponible.</div>
-    <p><a class="join" href="#attente">Être informé du lancement</a></p>
   </section>
 </div>
+<dialog class="photo-dialog" aria-label="Photo du produit agrandie">
+  <div class="photo-dialog-bar">
+    <div>
+      <button type="button" data-zoom-out aria-label="Réduire le zoom">−</button>
+      <output data-zoom-value aria-live="polite"></output>
+      <button type="button" data-zoom-in aria-label="Agrandir davantage">+</button>
+    </div>
+    <form method="dialog"><button type="submit" autofocus>Fermer</button></form>
+  </div>
+  <div class="photo-dialog-viewport" tabindex="0" aria-label="Photo à faire défiler"><img alt=""></div>
+</dialog>
+<div class="product-followup">
 <section id="product-reviews" class="reviews" aria-labelledby="reviews-title">
   <h2 id="reviews-title" tabindex="-1">Avis clients</h2>
   <p data-review-summary aria-live="polite">Chargement des avis…</p>
@@ -344,7 +397,13 @@ function detail(model,selected){
     </form>
     <p data-review-status role="status"></p>
   </details>
-</section>`;
+</section>
+<section class="product-launch" aria-labelledby="product-launch-title">
+  <h2 id="product-launch-title">Lancement du DROP 001</h2>
+  <p>La collection est en préparation. Les visuels, matières et déclinaisons seront confirmés avant l’ouverture des ventes.</p>
+  <a class="join" href="#attente">Être prévenu du lancement</a>
+</section>
+</div>`;
   const branding=import('/media/catalogue-branding.js');
   const tierButtons=main.querySelectorAll('[data-tier]');
   const price=main.querySelector('#price');
@@ -362,9 +421,32 @@ function detail(model,selected){
     updatePhoto();
   });
   const gallery=main.querySelector('[data-gallery]');
+  const zoomDialog=main.querySelector('.photo-dialog');
+  const zoomViewport=zoomDialog.querySelector('.photo-dialog-viewport');
+  const zoomImage=zoomViewport.querySelector('img');
+  const zoomOut=zoomDialog.querySelector('[data-zoom-out]');
+  const zoomIn=zoomDialog.querySelector('[data-zoom-in]');
+  const zoomValue=zoomDialog.querySelector('[data-zoom-value]');
+  let zoom=1;
+  function setZoom(level){
+    const x=(zoomViewport.scrollLeft+zoomViewport.clientWidth/2)/zoomViewport.scrollWidth;
+    const y=(zoomViewport.scrollTop+zoomViewport.clientHeight/2)/zoomViewport.scrollHeight;
+    zoom=level;
+    zoomImage.style.setProperty('--photo-zoom',level*100+'%');
+    zoomValue.textContent=Math.round(level*100)+' %';
+    zoomOut.disabled=level<=1;
+    zoomIn.disabled=level>=3;
+    zoomViewport.scrollTo(x*zoomViewport.scrollWidth-zoomViewport.clientWidth/2,
+      y*zoomViewport.scrollHeight-zoomViewport.clientHeight/2);
+  }
+  zoomOut.onclick=()=>setZoom(Math.max(1,zoom-.5));
+  zoomIn.onclick=()=>setZoom(Math.min(3,zoom+.5));
+  zoomDialog.addEventListener('click',event=>{if(event.target===zoomDialog) zoomDialog.close()});
+
   const swatches=main.querySelectorAll('.swatches a');
   const selectedColor=main.querySelector('[data-selected-color]');
   function select(variant){
+    if(zoomDialog.open) zoomDialog.close();
     const description=variant.name+' '+variant.color;
     selectedColor.textContent=variant.color;
     swatches.forEach(link=>{
@@ -377,6 +459,7 @@ function detail(model,selected){
       <div class="brand-photo">
         <img id="photo" class="photo" src="${variant.img}" alt="${description}, vue de face">
         <canvas class="brand-layer" aria-hidden="true" hidden></canvas>
+        <button type="button" class="product-photo-zoom" aria-label="Agrandir la photo"><span aria-hidden="true">＋ Zoom</span></button>
       </div>
       <div class="thumbs" role="group" aria-label="Vues du produit">
         <button type="button" id="front" data-view="img" aria-pressed="true">Face</button>
@@ -388,6 +471,18 @@ function detail(model,selected){
     const layer=gallery.querySelector('.brand-layer');
     const buttons=gallery.querySelectorAll('[data-view]');
     const labels={img:'vue de face',back:'vue de dos',originalFront:'maquette originale de face',originalBack:'maquette originale de dos'};
+    function refreshZoom(){
+      zoomImage.width=photo.naturalWidth;
+      zoomImage.height=photo.naturalHeight;
+      zoomImage.src=layer.hidden?photo.src:layer.toDataURL();
+      zoomImage.alt=photo.alt;
+    }
+    gallery.querySelector('.product-photo-zoom').onclick=()=>{
+      refreshZoom();
+      zoomDialog.showModal();
+      zoomViewport.scrollTo(0,0);
+      setZoom(1.5);
+    };
     let selectedView='img';
     let revision=0;
 
@@ -410,6 +505,7 @@ function detail(model,selected){
         layer.height=drawing.height;
         layer.getContext('2d').drawImage(drawing,0,0);
         layer.hidden=false;
+        if(zoomDialog.open) refreshZoom();
       }catch{
         // The source photograph remains available if the marking cannot be drawn.
       }
