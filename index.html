@@ -57,6 +57,12 @@
   .front-card h3{gap:4px}
   .front-card h3 span{display:none}
 }
+
+.tier button{display:inline-flex;align-items:center;gap:8px;min-height:44px}
+.tier button img{width:37px;height:20px;object-fit:contain}
+.brand-photo{position:relative}
+.brand-layer{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.brand-layer[hidden]{display:none}
 </style></head><body><div class="launch">DROP 001 — En préparation · <a href="#attente">Rejoindre la liste d’attente</a></div><header><div class="top"><a class="logo" href="#accueil"><b>F</b>LAMVY</a><nav id="nav"><a href="#accueil">Accueil</a><a href="#Homme">Homme</a><a href="#Femme">Femme</a><a href="#Accessoires">Accessoires</a><a href="/contact">Contact</a></nav><input id="search" type="search" placeholder="Rechercher un article" aria-label="Rechercher un article"></div></header><main id="main"></main><section class="wait" id="attente" aria-labelledby="wait-title"><p class="muted">DROP 001 — THE BEGINNING</p><h2 id="wait-title">Sois parmi les premiers.</h2><p>Reçois les nouvelles de FLAMVY et l’annonce du lancement. Aucun achat ni paiement.</p><form name="flamvy-waitlist" method="POST" action="/merci" ><input type="hidden" name="form-name" value="flamvy-waitlist"><input type="hidden" name="politique-version" value="2026-12-10"><input type="hidden" name="consentement-texte" value="J’accepte que FLAMVY utilise mon adresse e-mail pour m’envoyer ses nouvelles et l’annonce de son lancement, conformément à la politique de confidentialité."><p class="hidden"><label>Ne pas remplir <input name="bot-field"></label></p><label for="email">Adresse e-mail</label><input id="email" name="email" type="email" autocomplete="email" required placeholder="ton@email.be"><label class="consent"><input type="checkbox" id="consent" name="consentement" value="oui" required><span>J’accepte que FLAMVY utilise mon adresse e-mail pour m’envoyer ses nouvelles et l’annonce de son lancement, conformément à la <a href="/confidentialite">politique de confidentialité</a>. (obligatoire)</span></label><small>Inscription volontaire et gratuite. Tu peux te désinscrire à tout moment. <a href="/confidentialite">Confidentialité et désinscription</a>.</small><button type="submit" id="join" disabled>Rejoindre la liste</button><p id="form-status" role="status" aria-live="polite">Les inscriptions ouvriront après validation de la politique de confidentialité.</p></form><div class="wait-ok hidden" id="wait-ok" tabindex="-1"><h3>Merci, c’est noté !</h3><p>Ton adresse a bien été ajoutée à la liste d’attente FLAMVY. Tu recevras les nouvelles et l’annonce du lancement du DROP 001.</p></div></section><footer>FLAMVY — Made to stand out. · Collection en préparation · <a href="/confidentialite">Confidentialité</a></footer><script>const products=[
   {"name": "T-shirts manches courtes", "gender": "Homme", "color": "Noir", "img": "catalogue/0-homme/originaux/noir-face.jpeg", "cat": 0, "back": "catalogue/0-homme/originaux/noir-dos.jpeg"},
   {"name": "T-shirts manches courtes", "gender": "Femme", "color": "Noir", "img": "catalogue/0-femme/originaux/noir-face.jpeg", "cat": 0, "back": "catalogue/0-femme/originaux/noir-dos.jpeg"},
@@ -300,8 +306,11 @@ function detail(model,selected){
     <button type="button" class="review-jump" aria-controls="product-reviews"><span aria-hidden="true">★</span> Avis clients</button>
     <p id="price" class="price">${money(prices[cat][0])}</p>
     <p class="muted">Prix envisagé TTC</p>
-    <div class="tier"><button class="active" data-tier="0">CORE</button><button data-tier="1">PREMIUM</button></div>
-    <p class="muted">Maquettes sur mannequin communes aux deux gammes.</p>
+    <div class="tier" role="group" aria-label="Gamme">
+      <button type="button" class="active" data-tier="0" aria-pressed="true"><img src="/media/flamvy-core.webp" alt=""> CORE</button>
+      <button type="button" data-tier="1" aria-pressed="false"><img src="/media/flamvy-flamme.webp" alt=""> PREMIUM</button>
+    </div>
+    <p class="muted" data-branding-label aria-live="polite">Marquage CORE · Flamme seule</p>
     <p>Couleur : <strong data-selected-color aria-live="polite"></strong></p>
     <div class="swatches" role="group" aria-label="Coloris">
       ${variants.map(v=>`<a href="${articleLink(v,model)}" style="background:${colors[v.color]}" title="${v.color}" aria-label="${v.color}" data-color="${v.color}"></a>`).join('')}
@@ -335,7 +344,23 @@ function detail(model,selected){
     </form>
     <p data-review-status role="status"></p>
   </details>
-</section>`;main.querySelectorAll('[data-tier]').forEach(b=>b.onclick=()=>{main.querySelectorAll('[data-tier]').forEach(t=>t.classList.toggle('active',t===b));document.getElementById('price').textContent=money(prices[cat][Number(b.dataset.tier)])});
+</section>`;
+  const branding=import('/media/catalogue-branding.js');
+  const tierButtons=main.querySelectorAll('[data-tier]');
+  const price=main.querySelector('#price');
+  const marking=main.querySelector('[data-branding-label]');
+  let tier=0;
+  let updatePhoto;
+  tierButtons.forEach(button=>button.onclick=()=>{
+    tier=Number(button.dataset.tier);
+    tierButtons.forEach(other=>{
+      other.classList.toggle('active',other===button);
+      other.setAttribute('aria-pressed',String(other===button));
+    });
+    price.textContent=money(prices[cat][tier]);
+    marking.textContent=tier===1?'Marquage PREMIUM · Logo FLAMVY enflammé':'Marquage CORE · Flamme seule';
+    updatePhoto();
+  });
   const gallery=main.querySelector('[data-gallery]');
   const swatches=main.querySelectorAll('.swatches a');
   const selectedColor=main.querySelector('[data-selected-color]');
@@ -349,7 +374,10 @@ function detail(model,selected){
       else link.removeAttribute('aria-current');
     });
     gallery.innerHTML=`
-      <img id="photo" class="photo" src="${variant.img}" alt="${description}, vue de face">
+      <div class="brand-photo">
+        <img id="photo" class="photo" src="${variant.img}" alt="${description}, vue de face">
+        <canvas class="brand-layer" aria-hidden="true" hidden></canvas>
+      </div>
       <div class="thumbs" role="group" aria-label="Vues du produit">
         <button type="button" id="front" data-view="img" aria-pressed="true">Face</button>
         <button type="button" id="back" data-view="back" aria-pressed="false">Dos</button>
@@ -357,14 +385,41 @@ function detail(model,selected){
         ${variant.originalBack?'<button type="button" data-view="originalBack" aria-pressed="false">Original de dos</button>':''}
       </div>`;
     const photo=gallery.querySelector('#photo');
+    const layer=gallery.querySelector('.brand-layer');
     const buttons=gallery.querySelectorAll('[data-view]');
     const labels={img:'vue de face',back:'vue de dos',originalFront:'maquette originale de face',originalBack:'maquette originale de dos'};
+    let selectedView='img';
+    let revision=0;
+
+    updatePhoto=async()=>{
+      const view=selectedView;
+      const version=tier;
+      const request=++revision;
+      layer.hidden=true;
+      const source=variant[view];
+      if(photo.getAttribute('src')!==source) photo.src=source;
+      photo.alt=description+', '+labels[view]+(view.startsWith('original')?'':', gamme '+(version===1?'PREMIUM':'CORE'));
+      if(view.startsWith('original')) return;
+      try{
+        const [{renderBranding}]=await Promise.all([branding,photo.decode()]);
+        if(request!==revision || !photo.isConnected) return;
+        const drawing=document.createElement('canvas');
+        const rendered=await renderBranding(drawing,photo,model.key,view,version);
+        if(!rendered || request!==revision || !photo.isConnected) return;
+        layer.width=drawing.width;
+        layer.height=drawing.height;
+        layer.getContext('2d').drawImage(drawing,0,0);
+        layer.hidden=false;
+      }catch{
+        // The source photograph remains available if the marking cannot be drawn.
+      }
+    };
     buttons.forEach(button=>button.onclick=()=>{
-      const view=button.dataset.view;
-      photo.src=variant[view];
-      photo.alt=description+', '+labels[view];
+      selectedView=button.dataset.view;
       buttons.forEach(other=>other.setAttribute('aria-pressed',String(other===button)));
+      updatePhoto();
     });
+    updatePhoto();
   }
   currentDetail={model,select};
   select(selected);
