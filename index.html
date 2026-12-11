@@ -3,6 +3,23 @@
 .tile img,.photo{aspect-ratio:5/3}
 .thumbs{display:flex;flex-wrap:wrap;gap:8px}
 .thumbs button[aria-pressed="true"]{background:#111;color:#fff;border-color:#111}
+
+.reviews{border-top:1px solid #e7e4df;margin-top:32px;padding-top:18px}
+.reviews h2{margin:0 0 8px}.reviews form{display:grid;gap:12px;max-width:520px;margin:16px 0}
+.reviews fieldset{border:0;padding:0;margin:0}.reviews legend{font-weight:600}
+.review-stars{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.review-stars label{position:relative;cursor:pointer}
+.review-stars input{position:absolute;opacity:0}
+.review-stars span{display:grid;place-items:center;min-width:44px;min-height:44px;font-size:26px;border:1px solid #ddd}
+.review-stars label:has(input:focus-visible) span{outline:2px solid #a43b00;outline-offset:2px}
+.review-stars label:has(input:checked) span{border-color:#a43b00}
+.review-stars label:has(input:checked) span,.review-stars label:has(~ label input:checked) span{color:#a43b00;background:#fff2e9}
+.reviews textarea,.review-code{font:inherit;width:100%;padding:10px;border:1px solid #aaa;border-radius:4px}
+.reviews textarea{resize:vertical}.reviews button{justify-self:start}
+.review-list{list-style:none;padding:0;max-width:680px}
+.review-list li{border-bottom:1px solid #e7e4df;padding:12px 0}
+.review-list p{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0}
+.review-rating{color:#a43b00;letter-spacing:1px}
 </style></head><body><div class="launch">DROP 001 — En préparation · <a href="#attente">Rejoindre la liste d’attente</a></div><header><div class="top"><a class="logo" href="#accueil"><b>F</b>LAMVY</a><nav id="nav"><a href="#accueil">Accueil</a><a href="#Homme">Homme</a><a href="#Femme">Femme</a><a href="#Accessoires">Accessoires</a></nav><input id="search" type="search" placeholder="Rechercher un article" aria-label="Rechercher un article"></div></header><main id="main"></main><section class="wait" id="attente" aria-labelledby="wait-title"><p class="muted">DROP 001 — THE BEGINNING</p><h2 id="wait-title">Sois parmi les premiers.</h2><p>Reçois les nouvelles de FLAMVY et l’annonce du lancement. Aucun achat ni paiement.</p><form name="flamvy-waitlist" method="POST" action="/merci" ><input type="hidden" name="form-name" value="flamvy-waitlist"><input type="hidden" name="politique-version" value="2026-12-10"><input type="hidden" name="consentement-texte" value="J’accepte que FLAMVY utilise mon adresse e-mail pour m’envoyer ses nouvelles et l’annonce de son lancement, conformément à la politique de confidentialité."><p class="hidden"><label>Ne pas remplir <input name="bot-field"></label></p><label for="email">Adresse e-mail</label><input id="email" name="email" type="email" autocomplete="email" required placeholder="ton@email.be"><label class="consent"><input type="checkbox" id="consent" name="consentement" value="oui" required><span>J’accepte que FLAMVY utilise mon adresse e-mail pour m’envoyer ses nouvelles et l’annonce de son lancement, conformément à la <a href="/confidentialite">politique de confidentialité</a>. (obligatoire)</span></label><small>Inscription volontaire et gratuite. Tu peux te désinscrire à tout moment. <a href="/confidentialite">Confidentialité et désinscription</a>.</small><button type="submit" id="join" disabled>Rejoindre la liste</button><p id="form-status" role="status" aria-live="polite">Les inscriptions ouvriront après validation de la politique de confidentialité.</p></form><div class="wait-ok hidden" id="wait-ok" tabindex="-1"><h3>Merci, c’est noté !</h3><p>Ton adresse a bien été ajoutée à la liste d’attente FLAMVY. Tu recevras les nouvelles et l’annonce du lancement du DROP 001.</p></div></section><footer>FLAMVY — Made to stand out. · Collection en préparation · <a href="/confidentialite">Confidentialité</a></footer><script>const products=[
   {"name": "T-shirts manches courtes", "gender": "Homme", "color": "Noir", "img": "catalogue/0-homme/originaux/noir-face.jpeg", "cat": 0, "back": "catalogue/0-homme/originaux/noir-dos.jpeg"},
   {"name": "T-shirts manches courtes", "gender": "Femme", "color": "Noir", "img": "catalogue/0-femme/originaux/noir-face.jpeg", "cat": 0, "back": "catalogue/0-femme/originaux/noir-dos.jpeg"},
@@ -111,7 +128,28 @@ const items=products.map(({img,back,...product},i)=>{
   <button type="button" id="back" data-view="back" aria-pressed="false">Dos</button>
   ${x.originalFront?'<button type="button" data-view="originalFront" aria-pressed="false">Original de face</button>':''}
   ${x.originalBack?'<button type="button" data-view="originalBack" aria-pressed="false">Original de dos</button>':''}
-</div></div><section><p class="muted">FLAMVY / ${x.gender}</p><h1>${x.name}</h1><p id="price" class="price">${money(prices[x.cat][0])}</p><p class="muted">Prix envisagé TTC</p><div class="tier"><button class="active" data-tier="0">CORE</button><button data-tier="1">PREMIUM</button></div><p class="muted">Maquettes sur mannequin communes aux deux gammes.</p><p>Couleur : <strong>${x.color}</strong></p><div class="swatches">${variants.map(v=>`<a class="${v.i===x.i?'active':''}" href="#article/${v.i}" style="background:${colors[v.color]}" title="${v.color}" aria-label="${v.color}"></a>`).join('')}</div>${x.gender!=='Accessoires'?'<h3>Taille envisagée</h3><div class="sizes">'+['XS','S','M','L','XL'].map(t=>`<button>${t}</button>`).join('')+'</div>':''}<div class="note">Collection en développement. Les visuels, matières et déclinaisons définitives seront confirmés avant le lancement. Aucun achat disponible.</div><p><a class="join" href="#attente">Être informé du lancement</a></p></section></div>`;main.querySelectorAll('[data-tier]').forEach(b=>b.onclick=()=>{main.querySelectorAll('[data-tier]').forEach(t=>t.classList.toggle('active',t===b));document.getElementById('price').textContent=money(prices[x.cat][Number(b.dataset.tier)])});const photo=main.querySelector('#photo');
+</div></div><section><p class="muted">FLAMVY / ${x.gender}</p><h1>${x.name}</h1><p id="price" class="price">${money(prices[x.cat][0])}</p><p class="muted">Prix envisagé TTC</p><div class="tier"><button class="active" data-tier="0">CORE</button><button data-tier="1">PREMIUM</button></div><p class="muted">Maquettes sur mannequin communes aux deux gammes.</p><p>Couleur : <strong>${x.color}</strong></p><div class="swatches">${variants.map(v=>`<a class="${v.i===x.i?'active':''}" href="#article/${v.i}" style="background:${colors[v.color]}" title="${v.color}" aria-label="${v.color}"></a>`).join('')}</div>${x.gender!=='Accessoires'?'<h3>Taille envisagée</h3><div class="sizes">'+['XS','S','M','L','XL'].map(t=>`<button>${t}</button>`).join('')+'</div>':''}<div class="note">Collection en développement. Les visuels, matières et déclinaisons définitives seront confirmés avant le lancement. Aucun achat disponible.</div><p><a class="join" href="#attente">Être informé du lancement</a></p></section></div>
+<section class="reviews" aria-labelledby="reviews-title">
+  <h2 id="reviews-title">Avis clients</h2>
+  <p data-review-summary aria-live="polite">Chargement des avis…</p>
+  <ul class="review-list" data-review-list></ul>
+  <details>
+    <summary>Laisser un avis</summary>
+    <form>
+      <p class="muted">Utilise le code reçu après ton achat. Ta note et ton commentaire seront publics. <a href="/confidentialite#avis">Confidentialité</a></p>
+      <fieldset>
+        <legend>Ta note sur 5</legend>
+        <div class="review-stars">
+          ${[1,2,3,4,5].map(n=>`<label><input type="radio" name="rating" value="${n}" aria-label="${n} sur 5" required><span aria-hidden="true">★</span></label>`).join('')}
+        </div>
+      </fieldset>
+      <label>Commentaire <textarea name="comment" rows="4" maxlength="1000" required></textarea></label>
+      <label>Code d’achat <input class="review-code" name="code" type="text" required autocapitalize="off" spellcheck="false" autocomplete="off"></label>
+      <button type="submit" class="join">Publier mon avis</button>
+      <span data-review-status role="status"></span>
+    </form>
+  </details>
+</section>`;main.querySelectorAll('[data-tier]').forEach(b=>b.onclick=()=>{main.querySelectorAll('[data-tier]').forEach(t=>t.classList.toggle('active',t===b));document.getElementById('price').textContent=money(prices[x.cat][Number(b.dataset.tier)])});const photo=main.querySelector('#photo');
 const viewButtons=main.querySelectorAll('[data-view]');
 const viewDescriptions={img:'vue de face',back:'vue de dos',originalFront:'maquette originale de face',originalBack:'maquette originale de dos'};
 viewButtons.forEach(button=>button.onclick=()=>{
@@ -119,4 +157,65 @@ viewButtons.forEach(button=>button.onclick=()=>{
   photo.src=x[view];
   photo.alt=x.name+' '+x.color+', '+viewDescriptions[view];
   viewButtons.forEach(other=>other.setAttribute('aria-pressed',String(other===button)));
-});main.querySelectorAll('.sizes button').forEach(b=>b.onclick=()=>{main.querySelectorAll('.sizes button').forEach(t=>t.classList.remove('active'));b.classList.add('active')})}search.addEventListener('input',()=>{state.q=search.value;if(!document.getElementById('grid')){location.hash=state.gender;catalog()}else draw()});window.addEventListener('hashchange',()=>{route();if(location.hash!=='#attente')window.scrollTo(0,0)});route();const PRIVACY_READY=true;const form=document.forms['flamvy-waitlist'],joinBtn=document.getElementById('join'),statusEl=document.getElementById('form-status'),okBox=document.getElementById('wait-ok');const setStatus=(t,err)=>{statusEl.textContent=t;statusEl.classList.toggle('error',!!err)};const isOpen=PRIVACY_READY&&location.protocol!=='file:';if(!isOpen){joinBtn.disabled=true;setStatus('Les inscriptions ouvriront après validation de la politique de confidentialité.')}else{joinBtn.disabled=false;setStatus('');form.addEventListener('submit',e=>{e.preventDefault();const email=form.elements.email,consent=form.elements.consentement;if(!email.value.trim()||!email.checkValidity()){setStatus('Indique une adresse e-mail valide.',true);email.focus();return}if(!consent.checked){setStatus('Coche la case de consentement pour rejoindre la liste.',true);consent.focus();return}joinBtn.disabled=true;setStatus('Inscription en cours…');fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(form)).toString()}).then(r=>{if(!r.ok)throw new Error(r.status);form.reset();form.classList.add('hidden');okBox.classList.remove('hidden');okBox.focus()}).catch(()=>{joinBtn.disabled=false;setStatus('L’inscription n’a pas pu être envoyée. Réessaie dans un instant.',true)})})} </script></body></html>
+});main.querySelectorAll('.sizes button').forEach(b=>b.onclick=()=>{main.querySelectorAll('.sizes button').forEach(t=>t.classList.remove('active'));b.classList.add('active')});
+  setupReviews(main.querySelector('.reviews'), x.cat+'-'+collectionSlugs[x.gender]);
+}
+
+function setupReviews(section, product){
+  const endpoint='/api/avis/'+product;
+  const summary=section.querySelector('[data-review-summary]');
+  const list=section.querySelector('[data-review-list]');
+  const form=section.querySelector('form');
+  const status=section.querySelector('[data-review-status]');
+  const submit=form.querySelector('button');
+  const formatScore=new Intl.NumberFormat('fr-BE',{maximumFractionDigits:1});
+
+  async function load(){
+    try{
+      const response=await fetch(endpoint);
+      if(!response.ok) throw new Error();
+      const {count,average,reviews}=await response.json();
+      summary.textContent=count ? formatScore.format(average)+' sur 5 · '+count+' avis' : 'Aucun avis pour le moment.';
+      list.replaceChildren(...reviews.map(review=>{
+        const item=document.createElement('li');
+        const rating=document.createElement('strong');
+        rating.className='review-rating';
+        rating.textContent='★'.repeat(review.rating)+'☆'.repeat(5-review.rating);
+        rating.setAttribute('aria-label',review.rating+' sur 5');
+        const comment=document.createElement('p');
+        comment.textContent=review.comment;
+        item.append(rating,' · Achat vérifié',comment);
+        return item;
+      }));
+    }catch{
+      summary.textContent='Impossible de charger les avis pour le moment.';
+    }
+  }
+
+  form.addEventListener('submit',async event=>{
+    event.preventDefault();
+    const fields=new FormData(form);
+    submit.disabled=true;
+    status.textContent='Publication en cours…';
+    try{
+      const response=await fetch(endpoint,{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({rating:Number(fields.get('rating')),comment:fields.get('comment'),code:fields.get('code')})
+      });
+      const result=await response.json();
+      status.textContent=result.message;
+      if(response.ok){
+        form.reset();
+        await load();
+      }
+    }catch{
+      status.textContent='La publication a échoué. Réessaie dans un instant.';
+    }finally{
+      submit.disabled=false;
+    }
+  });
+  load();
+}
+
+search.addEventListener('input',()=>{state.q=search.value;if(!document.getElementById('grid')){location.hash=state.gender;catalog()}else draw()});window.addEventListener('hashchange',()=>{route();if(location.hash!=='#attente')window.scrollTo(0,0)});route();const PRIVACY_READY=true;const form=document.forms['flamvy-waitlist'],joinBtn=document.getElementById('join'),statusEl=document.getElementById('form-status'),okBox=document.getElementById('wait-ok');const setStatus=(t,err)=>{statusEl.textContent=t;statusEl.classList.toggle('error',!!err)};const isOpen=PRIVACY_READY&&location.protocol!=='file:';if(!isOpen){joinBtn.disabled=true;setStatus('Les inscriptions ouvriront après validation de la politique de confidentialité.')}else{joinBtn.disabled=false;setStatus('');form.addEventListener('submit',e=>{e.preventDefault();const email=form.elements.email,consent=form.elements.consentement;if(!email.value.trim()||!email.checkValidity()){setStatus('Indique une adresse e-mail valide.',true);email.focus();return}if(!consent.checked){setStatus('Coche la case de consentement pour rejoindre la liste.',true);consent.focus();return}joinBtn.disabled=true;setStatus('Inscription en cours…');fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(form)).toString()}).then(r=>{if(!r.ok)throw new Error(r.status);form.reset();form.classList.add('hidden');okBox.classList.remove('hidden');okBox.focus()}).catch(()=>{joinBtn.disabled=false;setStatus('L’inscription n’a pas pu être envoyée. Réessaie dans un instant.',true)})})} </script></body></html>
