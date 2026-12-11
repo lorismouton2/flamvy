@@ -48,8 +48,8 @@ function loadLogo(url) {
 }
 
 function orangeInk(red, green, blue) {
-  return red > 106 && red - green > 30 && green - blue > 10 &&
-    red - blue > 62 && green < red * .83;
+  return red > 92 && red - green > 24 && green - blue > 12 &&
+    red - blue > 51 && green < red * .85;
 }
 
 function clearPrint(context, cx, cy, width, stature) {
@@ -60,13 +60,16 @@ function clearPrint(context, cx, cy, width, stature) {
   const region = context.getImageData(x, y, w, h);
   const bytes = region.data;
   const mask = new Uint8Array(w * h);
+  const radius = Math.max(2, Math.round(context.canvas.width / 240));
 
-  for (let row = 1; row < h - 1; row++) {
-    for (let col = 1; col < w - 1; col++) {
+  for (let row = radius; row < h - radius; row++) {
+    for (let col = radius; col < w - radius; col++) {
       const index = row * w + col;
       if (!orangeInk(bytes[index * 4], bytes[index * 4 + 1], bytes[index * 4 + 2])) continue;
-      for (let dy = -1; dy <= 1; dy++) {
-        for (let dx = -1; dx <= 1; dx++) mask[index + dy * w + dx] = 1;
+      for (let dy = -radius; dy <= radius; dy++) {
+        const extent = Math.floor(Math.sqrt(radius * radius - dy * dy));
+        const start = index + dy * w - extent;
+        mask.fill(1, start, start + extent * 2 + 1);
       }
     }
   }
@@ -106,6 +109,7 @@ export async function renderBranding(canvas, photo, product, view, tier) {
   canvas.width = width;
   canvas.height = height;
   const context = canvas.getContext('2d', { willReadFrequently: true });
+  context.imageSmoothingQuality = 'high';
   context.drawImage(photo, 0, 0);
   for (const [px, py, size] of prints) {
     const x = px * width;
