@@ -98,6 +98,19 @@
   .product-followup{grid-template-columns:1fr}
   .product-launch{grid-row:1}
 }
+
+.skate-game{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.65fr);gap:clamp(20px,4vw,48px);align-items:center;margin-top:clamp(32px,5vw,64px);padding:clamp(18px,4vw,48px);color:#fff;background:#191918}
+.skate-game h2{margin:0 0 8px;font-size:clamp(23px,3vw,34px);letter-spacing:-.04em}
+.skate-game p{margin:0;color:#e5e0d9}
+.skate-game-score,.skate-game-actions{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 14px}
+.skate-game-score{font-size:13px;font-weight:650}
+.skate-track{position:relative;height:84px;margin:10px 0 12px;overflow:hidden;border:1px solid #6c6862;background:repeating-linear-gradient(90deg,#363432 0,#363432 1px,#272625 1px,#272625 10%)}
+.skate-target{position:absolute;inset-block:0;left:var(--target,57%);width:var(--target-width,22%);background:#8c360e;border-inline:2px solid #ff873c}
+.skate-board{position:absolute;left:var(--position,7%);top:50%;width:30px;height:7px;transform:translate(-50%,-50%);border-radius:1px 1px 6px 6px;background:#fff}
+.skate-board::after{content:'';position:absolute;top:8px;left:4px;width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:17px 0 #fff}
+.skate-game-actions button{min-height:44px;padding:8px 16px;border:0;background:#ff873c;color:#191918;font-weight:750}
+.skate-game-actions p{font-size:13px}
+@media(max-width:700px){.skate-game{grid-template-columns:1fr}}
 </style></head><body><div class="launch">DROP 001 — En préparation · <a href="#attente">Rejoindre la liste d’attente</a></div><header><div class="top"><a class="logo" href="#accueil" aria-label="FLAMVY — Accueil"><img src="/media/flamvy-flamme.webp" width="960" height="315" alt=""></a><nav id="nav"><a href="#accueil">Accueil</a><a href="#Homme">Homme</a><a href="#Femme">Femme</a><a href="#Accessoires">Accessoires</a><a href="/contact">Contact</a></nav><input id="search" type="search" placeholder="Rechercher un article" aria-label="Rechercher un article"></div></header><main id="main"></main><section class="wait" id="attente" aria-labelledby="wait-title"><p class="muted">DROP 001 — THE BEGINNING</p><h2 id="wait-title">Sois parmi les premiers.</h2><p>Reçois les nouvelles de FLAMVY et l’annonce du lancement. Aucun achat ni paiement.</p><form name="flamvy-waitlist" method="POST" action="/merci" ><input type="hidden" name="form-name" value="flamvy-waitlist"><input type="hidden" name="politique-version" value="2026-12-10"><input type="hidden" name="consentement-texte" value="J’accepte que FLAMVY utilise mon adresse e-mail pour m’envoyer ses nouvelles et l’annonce de son lancement, conformément à la politique de confidentialité."><p class="hidden"><label>Ne pas remplir <input name="bot-field"></label></p><label for="email">Adresse e-mail</label><input id="email" name="email" type="email" autocomplete="email" required placeholder="ton@email.be"><label class="consent"><input type="checkbox" id="consent" name="consentement" value="oui" required><span>J’accepte que FLAMVY utilise mon adresse e-mail pour m’envoyer ses nouvelles et l’annonce de son lancement, conformément à la <a href="/confidentialite">politique de confidentialité</a>. (obligatoire)</span></label><small>Inscription volontaire et gratuite. Tu peux te désinscrire à tout moment. <a href="/confidentialite">Confidentialité et désinscription</a>.</small><button type="submit" id="join" disabled>Rejoindre la liste</button><p id="form-status" role="status" aria-live="polite">Les inscriptions ouvriront après validation de la politique de confidentialité.</p></form><div class="wait-ok hidden" id="wait-ok" tabindex="-1"><h3>Merci, c’est noté !</h3><p>Ton adresse a bien été ajoutée à la liste d’attente FLAMVY. Tu recevras les nouvelles et l’annonce du lancement du DROP 001.</p></div></section><footer>FLAMVY — Made to stand out. · Collection en préparation · <a href="/confidentialite">Confidentialité</a></footer><script>const products=[
   {"name": "T-shirts manches courtes", "gender": "Homme", "color": "Noir", "img": "catalogue/0-homme/originaux/noir-face.jpeg", "cat": 0, "back": "catalogue/0-homme/originaux/noir-dos.jpeg"},
   {"name": "T-shirts manches courtes", "gender": "Femme", "color": "Noir", "img": "catalogue/0-femme/originaux/noir-face.jpeg", "cat": 0, "back": "catalogue/0-femme/originaux/noir-dos.jpeg"},
@@ -276,6 +289,20 @@ function home(){
       <img src="/media/drop-001.webp" width="1440" height="960" fetchpriority="high"
         alt="Deux mannequins portent les hoodies FLAMVY noir et gris, avec un skateboard.">
     </section>
+    <section class="skate-game" aria-labelledby="skate-game-title">
+      <div>
+        <h2 id="skate-game-title">Stop Skate</h2>
+        <p>Arrête la planche dans la zone orange. Tu as cinq essais.</p>
+      </div>
+      <div>
+        <div class="skate-game-score"><span data-skate-score>Score 0 / 5</span><span data-skate-best>Record 0 / 5</span></div>
+        <div class="skate-track" aria-hidden="true"><div class="skate-target"></div><div class="skate-board"></div></div>
+        <div class="skate-game-actions">
+          <button type="button" aria-describedby="skate-game-status">Jouer</button>
+          <p id="skate-game-status" role="status">Prêt à rouler ?</p>
+        </div>
+      </div>
+    </section>
     <section class="front-collections" aria-labelledby="front-collections">
       <h2 id="front-collections">Les collections</h2>
       <div class="front-grid">${collections.map(([label,key])=>{
@@ -296,6 +323,7 @@ function home(){
       </div>
     </section>
     <p class="muted front-note">Visuels de conception. Collection en préparation.</p>`;
+  setupSkateGame(main.querySelector('.skate-game'));
   const video=main.querySelector('.front-film video');
   const toggle=main.querySelector('.front-film-toggle');
   let automatic=matchMedia('(prefers-reduced-motion: no-preference)').matches && !navigator.connection?.saveData;
@@ -311,6 +339,83 @@ function home(){
     else if(automatic) video.play().catch(()=>{});
   },{threshold:0.35});
   homeFilmObserver.observe(video);
+}
+function setupSkateGame(game){
+  const button=game.querySelector('button');
+  const status=game.querySelector('#skate-game-status');
+  const scoreLabel=game.querySelector('[data-skate-score]');
+  const bestLabel=game.querySelector('[data-skate-best]');
+  const track=game.querySelector('.skate-track');
+  const rounds=5;
+  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const recordKey='flamvy-skate-record';
+  let best=0;
+  try{
+    best=Math.max(0,Math.min(rounds,Number(localStorage.getItem(recordKey))||0));
+  }catch{}
+  bestLabel.textContent='Record '+best+' / '+rounds;
+  let round=0;
+  let score=0;
+  let startTime=0;
+  let duration=0;
+  let position=7;
+  let target=57;
+  let targetWidth=22;
+  let running=false;
+  let frame=0;
+
+  function move(value){
+    position=value;
+    track.style.setProperty('--position',value+'%');
+  }
+
+  function endRound(hit){
+    running=false;
+    cancelAnimationFrame(frame);
+    if(hit) score++;
+    scoreLabel.textContent='Score '+score+' / '+rounds;
+    if(score>best){
+      best=score;
+      bestLabel.textContent='Record '+best+' / '+rounds;
+      try{localStorage.setItem(recordKey,String(best))}catch{}
+    }
+    const result=hit?'Bien joué !':'Zone manquée.';
+    status.textContent=round===rounds
+      ? result+' Partie terminée. Score '+score+' sur '+rounds+'.'
+      : result+' Essai '+round+' sur '+rounds+'.';
+    button.textContent=round===rounds?'Rejouer':'Essai suivant';
+  }
+
+  function roll(now){
+    if(!game.isConnected || !running) return;
+    move(Math.min(93,7+86*(now-startTime)/duration));
+    if(position===93) endRound(false);
+    else frame=requestAnimationFrame(roll);
+  }
+
+  button.onclick=()=>{
+    if(running){
+      endRound(position>=target && position<=target+targetWidth);
+      return;
+    }
+    if(round===rounds){
+      round=0;
+      score=0;
+      scoreLabel.textContent='Score 0 / '+rounds;
+    }
+    round++;
+    targetWidth=reducedMotion?28:25-round*2;
+    target=40+Math.floor(Math.random()*(85-targetWidth-40));
+    duration=reducedMotion?3400:2700-round*200;
+    track.style.setProperty('--target',target+'%');
+    track.style.setProperty('--target-width',targetWidth+'%');
+    move(7);
+    running=true;
+    button.textContent='Stop';
+    status.textContent='Essai '+round+' sur '+rounds+'.';
+    startTime=performance.now();
+    frame=requestAnimationFrame(roll);
+  };
 }
 function nav(g){document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('active',a.textContent===g))}function catalog(){currentDetail=null;nav(state.gender);const all=[...models.values()].filter(x=>x.gender===state.gender);let cats=['Tout',...new Set(all.map(x=>x.name))];main.innerHTML=`<div class="muted">Accueil / ${state.gender}</div><h1>Collection ${state.gender.toLowerCase()}</h1><p class="muted">Des essentiels pour tous les jours.</p><div class="layout"><aside aria-label="Catégories">${cats.map((c,i)=>`<button data-cat="${i}" class="${c===state.cat?'active':''}">${c}</button>`).join('')}</aside><section><div class="toolbar"><span id="count" aria-live="polite"></span><label>Couleur <select id="color"><option>Tout</option>${Object.keys(colors).map(c=>`<option ${state.color===c?'selected':''}>${c}</option>`).join('')}</select></label></div><div class="grid" id="grid"></div></section></div>`;main.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{state.cat=cats[Number(b.dataset.cat)];catalog()});document.getElementById('color').onchange=e=>{state.color=e.target.value;draw()};draw()}function draw(){
   const query=norm(state.q.trim());
