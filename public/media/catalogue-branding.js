@@ -15,14 +15,27 @@ const frontPrints = {
   '3-homme': [[.58, .408, .064]],
   '4-femme': [[.613, .30, .072]],
   '4-homme': [[.567, .418, .063]],
-  '5-femme': [[.567, .455, .050]],
+  '5-femme': [[.563, .451, .049]],
   '5-homme': [[.556, .506, .046]],
   '6-femme': [[.598, .84, .061]],
-  '6-homme': [[.590, .896, .062]],
-  '7-femme': [[.568, .465, .065]],
+    '7-femme': [[.568, .465, .065]],
   '7-homme': [[.571, .434, .066]],
   '8-accessoires': [[.516, .207, .093]],
-  '9-accessoires': [[.38, .407, .102], [.62, .407, .10]]
+  '9-accessoires': [[.385, .407, .085], [.619, .405, .089]]
+};
+// The rider and the sock marks shift slightly between color photographs.
+const frontPrintsByColor = {
+  '6-homme': {
+    'bleu-marine': [[.572, .886, .046]],
+    'bordeaux': [[.574, .882, .049]],
+    'gris-clair': [[.584, .882, .051]],
+    'noir': [[.584, .893, .049]],
+    'vert-olive': [[.575, .878, .049]]
+  },
+  '9-accessoires': {
+    'gris-clair': [[.384, .389, .087], [.619, .387, .091]],
+    'bordeaux': [[.385, .415, .087], [.620, .414, .092]]
+  }
 };
 const backPrints = {
   '0-femme': [[.50, .342, .253]],
@@ -153,29 +166,29 @@ function loadLogo(url) {
   return logoCache.get(url);
 }
 
-function orangeInk(red, green, blue) {
-  return red > 92 && red - green > 24 && green - blue > 12 &&
-    red - blue > 51 && green < red * .85;
+function orangeInk(red, green, blue, nearSkin) {
+  return red > (nearSkin ? 124 : 82) && red - green > (nearSkin ? 43 : 22) &&
+    green - blue > 8 && red - blue > (nearSkin ? 72 : 44) && green < red * .86;
 }
 
-function clearPrint(context, cx, cy, width, stature) {
-  const x = Math.max(0, Math.round(cx - width * .67));
-  const y = Math.max(0, Math.round(cy - Math.max(width * .29, stature * .042)));
-  const w = Math.min(context.canvas.width - x, Math.round(width * 1.34));
-  const h = Math.min(context.canvas.height - y, Math.round(Math.max(width * .58, stature * .084)));
+function clearPrint(context, cx, cy, width, stature, nearSkin) {
+  const x = Math.max(0, Math.round(cx - width * .73));
+  const y = Math.max(0, Math.round(cy - Math.max(width * .36, stature * .051)));
+  const w = Math.min(context.canvas.width - x, Math.round(width * 1.46));
+  const h = Math.min(context.canvas.height - y, Math.round(Math.max(width * .72, stature * .102)));
   const region = context.getImageData(x, y, w, h);
   const bytes = region.data;
   const mask = new Uint8Array(w * h);
-  const radius = Math.max(2, Math.round(context.canvas.width / 240));
+  const radius = Math.max(2, Math.round(context.canvas.width / (nearSkin ? 260 : 175)));
 
-  for (let row = radius; row < h - radius; row++) {
-    for (let col = radius; col < w - radius; col++) {
+  for (let row = 0; row < h; row++) {
+    for (let col = 0; col < w; col++) {
       const index = row * w + col;
-      if (!orangeInk(bytes[index * 4], bytes[index * 4 + 1], bytes[index * 4 + 2])) continue;
-      for (let dy = -radius; dy <= radius; dy++) {
+      if (!orangeInk(bytes[index * 4], bytes[index * 4 + 1], bytes[index * 4 + 2], nearSkin)) continue;
+      for (let dy = Math.max(-radius, -row); dy <= Math.min(radius, h - row - 1); dy++) {
         const extent = Math.floor(Math.sqrt(radius * radius - dy * dy));
-        const start = index + dy * w - extent;
-        mask.fill(1, start, start + extent * 2 + 1);
+        const start = (row + dy) * w;
+        mask.fill(1, start + Math.max(0, col - extent), start + Math.min(w, col + extent + 1));
       }
     }
   }
@@ -209,7 +222,10 @@ function clearPrint(context, cx, cy, width, stature) {
 export async function renderBranding(canvas, photo, product, view, tier, color) {
   const flatView = view === 'originalFront' ? 'face' : view === 'originalBack' ? 'dos' : null;
   const flatPrint = flatView && flatPrints[product]?.[color + '-' + flatView];
-  const prints = flatView ? (flatPrint && [flatPrint]) : (view === 'img' ? frontPrints : backPrints)[product];
+  const modelPrints = view === 'img'
+    ? frontPrintsByColor[product]?.[color] ?? frontPrints[product]
+    : backPrints[product];
+  const prints = flatView ? (flatPrint && [flatPrint]) : modelPrints;
   if (!prints) return false;
   const logo = await loadLogo(artwork[tier]);
   const width = photo.naturalWidth;
@@ -222,7 +238,7 @@ export async function renderBranding(canvas, photo, product, view, tier, color) 
   for (const [px, py, size] of prints) {
     const x = px * width;
     const y = py * height;
-    clearPrint(context, x, y, size * width, height);
+    clearPrint(context, x, y, size * width, height, !flatView && /^(?:5-|6-|9-)/.test(product));
     const narrowPanel = /^(?:5-|6-|9-)/.test(product);
     const scale = tier === 0 ? 1 : size > .15 ? 1.16 : narrowPanel ? 1.02 : 1.32;
     const inset = /^(?:5-|6-)/.test(product) ? width * .006 : 0;

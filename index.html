@@ -61,7 +61,10 @@
 .tier button{display:inline-flex;align-items:center;gap:8px;min-height:44px}
 .tier button img{width:37px;height:20px;object-fit:contain}
 .brand-photo{position:relative;background:#f4f1ed}
-.brand-photo[aria-busy="true"] .photo{visibility:hidden}
+.brand-photo[aria-busy="true"] .photo,.brand-photo[data-brand-error] .photo{visibility:hidden}
+.brand-error{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:16px}
+.brand-error[hidden]{display:none}
+.brand-photo .product-photo-zoom:disabled{visibility:hidden}
 .brand-layer{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
 .brand-layer[hidden]{display:none}
 
@@ -405,7 +408,7 @@ function detail(model,selected){
   <a class="join" href="#attente">Être prévenu du lancement</a>
 </section>
 </div>`;
-  const branding=import('/media/catalogue-branding.js');
+  const branding=import('/media/catalogue-branding.js?v=3');
   const tierButtons=main.querySelectorAll('[data-tier]');
   const price=main.querySelector('#price');
   const marking=main.querySelector('[data-branding-label]');
@@ -461,6 +464,7 @@ function detail(model,selected){
         <img id="photo" class="photo" src="${variant.img}" alt="${description}, vue de face">
         <canvas class="brand-layer" aria-hidden="true" hidden></canvas>
         <button type="button" class="product-photo-zoom" aria-label="Agrandir la photo"><span aria-hidden="true">＋ Zoom</span></button>
+        <div class="brand-error" role="status" hidden><p>Le visuel de cette gamme est momentanément indisponible.</p><button type="button">Actualiser la fiche</button></div>
       </div>
       <div class="thumbs" role="group" aria-label="Vues du produit">
         <button type="button" id="front" data-view="img" aria-pressed="true">Face</button>
@@ -472,6 +476,8 @@ function detail(model,selected){
     const layer=gallery.querySelector('.brand-layer');
     const frame=photo.parentElement;
     const zoomTrigger=gallery.querySelector('.product-photo-zoom');
+    const brandError=gallery.querySelector('.brand-error');
+    brandError.querySelector('button').onclick=()=>location.reload();
     const buttons=gallery.querySelectorAll('[data-view]');
     const labels={img:'vue de face',back:'vue de dos',originalFront:'vue à plat de face',originalBack:'vue à plat de dos'};
     function refreshZoom(){
@@ -494,6 +500,8 @@ function detail(model,selected){
       const version=tier;
       const request=++revision;
       layer.hidden=true;
+      brandError.hidden=true;
+      frame.removeAttribute('data-brand-error');
       frame.setAttribute('aria-busy','true');
       zoomTrigger.disabled=true;
       const source=variant[view];
@@ -511,11 +519,14 @@ function detail(model,selected){
         layer.hidden=false;
         if(zoomDialog.open) refreshZoom();
       }catch{
-        // The source photograph remains available if the marking cannot be drawn.
+        if(request===revision){
+          brandError.hidden=false;
+          frame.setAttribute('data-brand-error','');
+        }
       }finally{
         if(request===revision){
           frame.removeAttribute('aria-busy');
-          zoomTrigger.disabled=false;
+          zoomTrigger.disabled=!brandError.hidden;
         }
       }
     };
