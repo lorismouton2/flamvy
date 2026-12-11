@@ -121,16 +121,103 @@
 ];
 const prices=[[19.99, 29.99], [24.99, 34.99], [39.99, 54.99], [34.99, 44.99], [39.99, 54.99], [34.99, 49.99], [24.99, 34.99], [49.99, 69.99], [14.99, 24.99], [5.99, 9.99], [29.99, 44.99]];const money=n=>n.toLocaleString('fr-BE',{style:'currency',currency:'EUR'});const main=document.getElementById('main'),search=document.getElementById('search');const colors={'Noir':'#151515','Gris clair':'#cecece','Bleu marine':'#18263f','Vert olive':'#666b4e','Bordeaux':'#702333'};let state={gender:'Homme',cat:'Tout',color:'Tout',q:''};const collectionSlugs={Homme:'homme',Femme:'femme',Accessoires:'accessoires'};
 const colorSlugs={'Noir':'noir','Gris clair':'gris-clair','Bleu marine':'bleu-marine','Vert olive':'vert-olive','Bordeaux':'bordeaux'};
-const items=products.map(({img,back,...product},i)=>{
-  const base='catalogue/'+product.cat+'-'+collectionSlugs[product.gender]+'/'+colorSlugs[product.color];
-  return {...product,i,img:base+'-face.webp',back:base+'-dos.webp',originalFront:img,originalBack:back};
-});const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');function route(){let h=location.hash.slice(1);if(!h||h==='accueil'){home();return;}if(h==='attente'){if(!main.innerHTML)home();requestAnimationFrame(()=>document.getElementById('attente').scrollIntoView());return;}if(/^article\/\d+$/.test(h)&&items[Number(h.split('/')[1])])return detail(items[Number(h.split('/')[1])]);let g=['Homme','Femme','Accessoires'].includes(h)?h:'Homme';if(g!==state.gender){state={gender:g,cat:'Tout',color:'Tout',q:''};search.value=''}catalog();}function home(){nav('Accueil');main.innerHTML=`<section class="hero"><div class="hero-copy"><p class="eyebrow">Belgian streetwear · Drop 001</p><h1>Made to<br>stand out.</h1><p>Des essentiels au style affirmé. Une collection en préparation.</p><a class="join" href="#Homme">Découvrir la collection</a></div><img src="${items[0].img}" alt="T-shirt FLAMVY noir porté, vue de face"></section><div class="homecards">${['Homme','Femme','Accessoires'].map(g=>`<a href="#${g}"><img src="${items.find(x=>x.gender===g).img}" alt="Collection ${g}"><h2>${g} →</h2></a>`).join('')}</div><p class="muted">Visuels de conception, non contractuels. Collection en développement.</p>`;}function nav(g){document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('active',a.textContent===g))}function catalog(){nav(state.gender);let all=items.filter(x=>x.gender===state.gender);let cats=['Tout',...new Set(all.map(x=>x.name))];main.innerHTML=`<div class="muted">Accueil / ${state.gender}</div><h1>Collection ${state.gender.toLowerCase()}</h1><p class="muted">Des essentiels pour tous les jours.</p><div class="layout"><aside aria-label="Catégories">${cats.map((c,i)=>`<button data-cat="${i}" class="${c===state.cat?'active':''}">${c}</button>`).join('')}</aside><section><div class="toolbar"><span id="count" aria-live="polite"></span><label>Couleur <select id="color"><option>Tout</option>${Object.keys(colors).map(c=>`<option ${state.color===c?'selected':''}>${c}</option>`).join('')}</select></label></div><div class="grid" id="grid"></div></section></div>`;main.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{state.cat=cats[Number(b.dataset.cat)];catalog()});document.getElementById('color').onchange=e=>{state.color=e.target.value;draw()};draw()}function draw(){let a=items.filter(x=>x.gender===state.gender&&(state.cat==='Tout'||x.name===state.cat)&&(state.color==='Tout'||x.color===state.color)&&norm(x.name+' '+x.color).includes(norm(state.q)));document.getElementById('count').textContent=a.length+' articles';document.getElementById('grid').innerHTML=a.length?a.map(x=>`<a class="tile" href="#article/${x.i}"><img loading="lazy" decoding="async" src="${x.img}" alt="${x.name} ${x.color}, vue de face"><h3>${x.name}</h3><span class="muted">${x.color}</span><span class="price">Dès ${money(prices[x.cat][0])}</span></a>`).join(''):'<p>Aucun article ne correspond à ces filtres.</p>'}function detail(x){nav(x.gender);let variants=items.filter(v=>v.gender===x.gender&&v.cat===x.cat).sort((a,b)=>Object.keys(colors).indexOf(a.color)-Object.keys(colors).indexOf(b.color));main.innerHTML=`<a href="#${x.gender}" class="muted">← Retour à la collection ${x.gender}</a><div class="detail"><div><img id="photo" class="photo" src="${x.img}" alt="${x.name} ${x.color}, vue de face">
-<div class="thumbs" role="group" aria-label="Vues du produit">
-  <button type="button" id="front" data-view="img" aria-pressed="true">Face</button>
-  <button type="button" id="back" data-view="back" aria-pressed="false">Dos</button>
-  ${x.originalFront?'<button type="button" data-view="originalFront" aria-pressed="false">Original de face</button>':''}
-  ${x.originalBack?'<button type="button" data-view="originalBack" aria-pressed="false">Original de dos</button>':''}
-</div></div><section><p class="muted">FLAMVY / ${x.gender}</p><h1>${x.name}</h1><button type="button" class="review-jump" aria-controls="product-reviews"><span aria-hidden="true">★</span> Avis clients</button><p id="price" class="price">${money(prices[x.cat][0])}</p><p class="muted">Prix envisagé TTC</p><div class="tier"><button class="active" data-tier="0">CORE</button><button data-tier="1">PREMIUM</button></div><p class="muted">Maquettes sur mannequin communes aux deux gammes.</p><p>Couleur : <strong>${x.color}</strong></p><div class="swatches">${variants.map(v=>`<a class="${v.i===x.i?'active':''}" href="#article/${v.i}" style="background:${colors[v.color]}" title="${v.color}" aria-label="${v.color}"></a>`).join('')}</div>${x.gender!=='Accessoires'?'<h3>Taille envisagée</h3><div class="sizes">'+['XS','S','M','L','XL'].map(t=>`<button>${t}</button>`).join('')+'</div>':''}<div class="note">Collection en développement. Les visuels, matières et déclinaisons définitives seront confirmés avant le lancement. Aucun achat disponible.</div><p><a class="join" href="#attente">Être informé du lancement</a></p></section></div>
+const collectionCodes={Homme:'H',Femme:'F',Accessoires:'A'};
+const models=new Map();
+const items=products.map(({img,back,...product})=>{
+  const key=product.cat+'-'+collectionSlugs[product.gender];
+  const base='catalogue/'+key+'/'+colorSlugs[product.color];
+  const variant={...product,key,img:base+'-face.webp',back:base+'-dos.webp',originalFront:img,originalBack:back};
+  if(!models.has(key)){
+    const {name,gender,cat}=product;
+    const reference='FL-'+String(cat+1).padStart(2,'0')+'-'+collectionCodes[gender];
+    models.set(key,{key,name,gender,cat,reference,variants:[]});
+  }
+  models.get(key).variants.push(variant);
+  return variant;
+});
+const colorOrder=Object.keys(colors);
+models.forEach(model=>model.variants.sort((a,b)=>colorOrder.indexOf(a.color)-colorOrder.indexOf(b.color)));
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const articleLink=(variant,model=models.get(variant.key))=>'#article/'+model.reference+
+  (variant===model.variants[0]?'':'?couleur='+colorSlugs[variant.color]);
+let currentDetail=null;
+
+function route(){
+  const hash=location.hash.slice(1);
+  const match=hash.match(/^article\/([^?]+)(?:\?(.*))?$/);
+  if(match){
+    const legacy=/^\d+$/.test(match[1]) ? items[Number(match[1])] : null;
+    const model=legacy ? models.get(legacy.key) : [...models.values()].find(item=>item.reference===match[1]);
+    if(model){
+      const color=new URLSearchParams(match[2]).get('couleur');
+      const variant=legacy || model.variants.find(item=>colorSlugs[item.color]===color) || model.variants[0];
+      if(legacy) history.replaceState(null,'',articleLink(variant,model));
+      if(currentDetail?.model===model){
+        currentDetail.select(variant);
+      }else{
+        detail(model,variant);
+      }
+      return;
+    }
+  }
+  if(hash==='attente'){
+    if(!main.innerHTML) home();
+    requestAnimationFrame(()=>document.getElementById('attente').scrollIntoView());
+    return;
+  }
+  currentDetail=null;
+  if(!hash || hash==='accueil'){home();return;}
+  const gender=['Homme','Femme','Accessoires'].includes(hash)?hash:'Homme';
+  if(gender!==state.gender){
+    state={gender,cat:'Tout',color:'Tout',q:''};
+    search.value='';
+  }
+  catalog();
+}
+function home(){nav('Accueil');main.innerHTML=`<section class="hero"><div class="hero-copy"><p class="eyebrow">Belgian streetwear · Drop 001</p><h1>Made to<br>stand out.</h1><p>Des essentiels au style affirmé. Une collection en préparation.</p><a class="join" href="#Homme">Découvrir la collection</a></div><img src="${items[0].img}" alt="T-shirt FLAMVY noir porté, vue de face"></section><div class="homecards">${['Homme','Femme','Accessoires'].map(g=>`<a href="#${g}"><img src="${items.find(x=>x.gender===g).img}" alt="Collection ${g}"><h2>${g} →</h2></a>`).join('')}</div><p class="muted">Visuels de conception, non contractuels. Collection en développement.</p>`;}function nav(g){document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('active',a.textContent===g))}function catalog(){currentDetail=null;nav(state.gender);const all=[...models.values()].filter(x=>x.gender===state.gender);let cats=['Tout',...new Set(all.map(x=>x.name))];main.innerHTML=`<div class="muted">Accueil / ${state.gender}</div><h1>Collection ${state.gender.toLowerCase()}</h1><p class="muted">Des essentiels pour tous les jours.</p><div class="layout"><aside aria-label="Catégories">${cats.map((c,i)=>`<button data-cat="${i}" class="${c===state.cat?'active':''}">${c}</button>`).join('')}</aside><section><div class="toolbar"><span id="count" aria-live="polite"></span><label>Couleur <select id="color"><option>Tout</option>${Object.keys(colors).map(c=>`<option ${state.color===c?'selected':''}>${c}</option>`).join('')}</select></label></div><div class="grid" id="grid"></div></section></div>`;main.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{state.cat=cats[Number(b.dataset.cat)];catalog()});document.getElementById('color').onchange=e=>{state.color=e.target.value;draw()};draw()}function draw(){
+  const query=norm(state.q.trim());
+  const cards=[];
+  for(const model of models.values()){
+    const {name,gender,reference,variants}=model;
+    if(gender!==state.gender || (state.cat!=='Tout' && name!==state.cat)) continue;
+    const variant=variants.find(item=>(state.color==='Tout'||item.color===state.color) &&
+      norm(name+' '+item.color+' '+reference).includes(query));
+    if(variant) cards.push({model,variant});
+  }
+  document.getElementById('count').textContent=cards.length+' '+(cards.length===1?'article':'articles');
+  document.getElementById('grid').innerHTML=cards.length ? cards.map(({model,variant})=>`
+    <a class="tile" href="${articleLink(variant,model)}">
+      <img loading="lazy" decoding="async" src="${variant.img}" alt="${model.name} ${variant.color}, vue de face">
+      <h3>${model.name}</h3>
+      <span class="muted">N° ${model.reference} · ${model.variants.length} coloris</span>
+      <span class="price">Dès ${money(prices[model.cat][0])}</span>
+    </a>`).join(''):'<p>Aucun article ne correspond à ces filtres.</p>';
+}
+
+function detail(model,selected){
+  const {name,gender,cat,reference,variants}=model;
+  nav(gender);
+  main.innerHTML=`
+<a href="#${gender}" class="muted">← Retour à la collection ${gender}</a>
+<div class="detail">
+  <div data-gallery></div>
+  <section>
+    <p class="muted">FLAMVY / ${gender} · Article n° ${reference}</p>
+    <h1>${name}</h1>
+    <button type="button" class="review-jump" aria-controls="product-reviews"><span aria-hidden="true">★</span> Avis clients</button>
+    <p id="price" class="price">${money(prices[cat][0])}</p>
+    <p class="muted">Prix envisagé TTC</p>
+    <div class="tier"><button class="active" data-tier="0">CORE</button><button data-tier="1">PREMIUM</button></div>
+    <p class="muted">Maquettes sur mannequin communes aux deux gammes.</p>
+    <p>Couleur : <strong data-selected-color aria-live="polite"></strong></p>
+    <div class="swatches" role="group" aria-label="Coloris">
+      ${variants.map(v=>`<a href="${articleLink(v,model)}" style="background:${colors[v.color]}" title="${v.color}" aria-label="${v.color}" data-color="${v.color}"></a>`).join('')}
+    </div>
+    ${gender!=='Accessoires'?'<h3>Taille envisagée</h3><div class="sizes">'+['XS','S','M','L','XL'].map(t=>`<button>${t}</button>`).join('')+'</div>':''}
+    <div class="note">Collection en développement. Les visuels, matières et déclinaisons définitives seront confirmés avant le lancement. Aucun achat disponible.</div>
+    <p><a class="join" href="#attente">Être informé du lancement</a></p>
+  </section>
+</div>
 <section id="product-reviews" class="reviews" aria-labelledby="reviews-title">
   <h2 id="reviews-title" tabindex="-1">Avis clients</h2>
   <p data-review-summary aria-live="polite">Chargement des avis…</p>
@@ -155,15 +242,40 @@ const items=products.map(({img,back,...product},i)=>{
     </form>
     <p data-review-status role="status"></p>
   </details>
-</section>`;main.querySelectorAll('[data-tier]').forEach(b=>b.onclick=()=>{main.querySelectorAll('[data-tier]').forEach(t=>t.classList.toggle('active',t===b));document.getElementById('price').textContent=money(prices[x.cat][Number(b.dataset.tier)])});const photo=main.querySelector('#photo');
-const viewButtons=main.querySelectorAll('[data-view]');
-const viewDescriptions={img:'vue de face',back:'vue de dos',originalFront:'maquette originale de face',originalBack:'maquette originale de dos'};
-viewButtons.forEach(button=>button.onclick=()=>{
-  const view=button.dataset.view;
-  photo.src=x[view];
-  photo.alt=x.name+' '+x.color+', '+viewDescriptions[view];
-  viewButtons.forEach(other=>other.setAttribute('aria-pressed',String(other===button)));
-});main.querySelectorAll('.sizes button').forEach(b=>b.onclick=()=>{main.querySelectorAll('.sizes button').forEach(t=>t.classList.remove('active'));b.classList.add('active')});
+</section>`;main.querySelectorAll('[data-tier]').forEach(b=>b.onclick=()=>{main.querySelectorAll('[data-tier]').forEach(t=>t.classList.toggle('active',t===b));document.getElementById('price').textContent=money(prices[cat][Number(b.dataset.tier)])});
+  const gallery=main.querySelector('[data-gallery]');
+  const swatches=main.querySelectorAll('.swatches a');
+  const selectedColor=main.querySelector('[data-selected-color]');
+  function select(variant){
+    const description=variant.name+' '+variant.color;
+    selectedColor.textContent=variant.color;
+    swatches.forEach(link=>{
+      const active=link.dataset.color===variant.color;
+      link.classList.toggle('active',active);
+      if(active) link.setAttribute('aria-current','true');
+      else link.removeAttribute('aria-current');
+    });
+    gallery.innerHTML=`
+      <img id="photo" class="photo" src="${variant.img}" alt="${description}, vue de face">
+      <div class="thumbs" role="group" aria-label="Vues du produit">
+        <button type="button" id="front" data-view="img" aria-pressed="true">Face</button>
+        <button type="button" id="back" data-view="back" aria-pressed="false">Dos</button>
+        ${variant.originalFront?'<button type="button" data-view="originalFront" aria-pressed="false">Original de face</button>':''}
+        ${variant.originalBack?'<button type="button" data-view="originalBack" aria-pressed="false">Original de dos</button>':''}
+      </div>`;
+    const photo=gallery.querySelector('#photo');
+    const buttons=gallery.querySelectorAll('[data-view]');
+    const labels={img:'vue de face',back:'vue de dos',originalFront:'maquette originale de face',originalBack:'maquette originale de dos'};
+    buttons.forEach(button=>button.onclick=()=>{
+      const view=button.dataset.view;
+      photo.src=variant[view];
+      photo.alt=description+', '+labels[view];
+      buttons.forEach(other=>other.setAttribute('aria-pressed',String(other===button)));
+    });
+  }
+  currentDetail={model,select};
+  select(selected);
+  main.querySelectorAll('.sizes button').forEach(b=>b.onclick=()=>{main.querySelectorAll('.sizes button').forEach(t=>t.classList.remove('active'));b.classList.add('active')});
   const reviews=main.querySelector('#product-reviews');
   main.querySelector('.review-jump').onclick=()=>{
     const title=reviews.querySelector('h2');
@@ -171,7 +283,7 @@ viewButtons.forEach(button=>button.onclick=()=>{
     title.focus({preventScroll:true});
     reviews.scrollIntoView({block:'start'});
   };
-  setupReviews(reviews, x.cat+'-'+collectionSlugs[x.gender]);
+  setupReviews(reviews,model.key);
 }
 
 function setupReviews(section, product){
@@ -265,4 +377,8 @@ function setupReviews(section, product){
   load();
 }
 
-search.addEventListener('input',()=>{state.q=search.value;if(!document.getElementById('grid')){location.hash=state.gender;catalog()}else draw()});window.addEventListener('hashchange',()=>{route();if(location.hash!=='#attente')window.scrollTo(0,0)});route();const PRIVACY_READY=true;const form=document.forms['flamvy-waitlist'],joinBtn=document.getElementById('join'),statusEl=document.getElementById('form-status'),okBox=document.getElementById('wait-ok');const setStatus=(t,err)=>{statusEl.textContent=t;statusEl.classList.toggle('error',!!err)};const isOpen=PRIVACY_READY&&location.protocol!=='file:';if(!isOpen){joinBtn.disabled=true;setStatus('Les inscriptions ouvriront après validation de la politique de confidentialité.')}else{joinBtn.disabled=false;setStatus('');form.addEventListener('submit',e=>{e.preventDefault();const email=form.elements.email,consent=form.elements.consentement;if(!email.value.trim()||!email.checkValidity()){setStatus('Indique une adresse e-mail valide.',true);email.focus();return}if(!consent.checked){setStatus('Coche la case de consentement pour rejoindre la liste.',true);consent.focus();return}joinBtn.disabled=true;setStatus('Inscription en cours…');fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(form)).toString()}).then(r=>{if(!r.ok)throw new Error(r.status);form.reset();form.classList.add('hidden');okBox.classList.remove('hidden');okBox.focus()}).catch(()=>{joinBtn.disabled=false;setStatus('L’inscription n’a pas pu être envoyée. Réessaie dans un instant.',true)})})} </script></body></html>
+search.addEventListener('input',()=>{state.q=search.value;if(!document.getElementById('grid')){location.hash=state.gender;catalog()}else draw()});window.addEventListener('hashchange',()=>{
+  const previous=currentDetail;
+  route();
+  if(location.hash!=='#attente' && (!currentDetail || currentDetail!==previous)) window.scrollTo(0,0);
+});route();const PRIVACY_READY=true;const form=document.forms['flamvy-waitlist'],joinBtn=document.getElementById('join'),statusEl=document.getElementById('form-status'),okBox=document.getElementById('wait-ok');const setStatus=(t,err)=>{statusEl.textContent=t;statusEl.classList.toggle('error',!!err)};const isOpen=PRIVACY_READY&&location.protocol!=='file:';if(!isOpen){joinBtn.disabled=true;setStatus('Les inscriptions ouvriront après validation de la politique de confidentialité.')}else{joinBtn.disabled=false;setStatus('');form.addEventListener('submit',e=>{e.preventDefault();const email=form.elements.email,consent=form.elements.consentement;if(!email.value.trim()||!email.checkValidity()){setStatus('Indique une adresse e-mail valide.',true);email.focus();return}if(!consent.checked){setStatus('Coche la case de consentement pour rejoindre la liste.',true);consent.focus();return}joinBtn.disabled=true;setStatus('Inscription en cours…');fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(form)).toString()}).then(r=>{if(!r.ok)throw new Error(r.status);form.reset();form.classList.add('hidden');okBox.classList.remove('hidden');okBox.focus()}).catch(()=>{joinBtn.disabled=false;setStatus('L’inscription n’a pas pu être envoyée. Réessaie dans un instant.',true)})})} </script></body></html>
