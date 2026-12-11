@@ -34,6 +34,112 @@ const backPrints = {
   '10-accessoires': [[.494, .499, .081]]
 };
 
+// The archived photos have different framing from the mannequin views.
+const flatPrints = {
+  '0-femme': {
+    'noir-dos': [0.472, 0.353, 0.359],
+    'noir-face': [0.676, 0.330, 0.090],
+  },
+  '0-homme': {
+    'noir-dos': [0.472, 0.353, 0.359],
+    'noir-face': [0.676, 0.330, 0.090],
+  },
+  '1-femme': {
+    'gris-clair-face': [0.658, 0.230, 0.114],
+    'noir-dos': [0.452, 0.316, 0.407],
+    'noir-face': [0.631, 0.294, 0.088],
+  },
+  '1-homme': {
+    'gris-clair-face': [0.658, 0.230, 0.114],
+    'noir-dos': [0.452, 0.316, 0.407],
+    'noir-face': [0.631, 0.294, 0.088],
+  },
+  '10-accessoires': {
+    'bleu-marine-face': [0.490, 0.464, 0.056],
+    'bordeaux-face': [0.474, 0.460, 0.058],
+    'gris-clair-face': [0.498, 0.464, 0.059],
+    'noir-face': [0.506, 0.464, 0.056],
+    'vert-olive-face': [0.486, 0.461, 0.057],
+  },
+  '2-femme': {
+    'gris-clair-dos': [0.642, 0.381, 0.489],
+    'gris-clair-face': [0.766, 0.314, 0.126],
+  },
+  '2-homme': {
+    'bleu-marine-face': [0.612, 0.335, 0.095],
+    'gris-clair-face': [0.661, 0.336, 0.101],
+    'noir-face': [0.708, 0.334, 0.100],
+  },
+  '3-femme': {
+    'bleu-marine-face': [0.569, 0.424, 0.043],
+    'gris-clair-face': [0.569, 0.425, 0.049],
+    'noir-face': [0.585, 0.424, 0.045],
+    'vert-olive-face': [0.557, 0.424, 0.046],
+  },
+  '3-homme': {
+    'bleu-marine-face': [0.569, 0.424, 0.040],
+    'gris-clair-face': [0.570, 0.425, 0.046],
+    'noir-face': [0.586, 0.425, 0.042],
+    'vert-olive-face': [0.559, 0.424, 0.046],
+  },
+  '5-femme': {
+    'bleu-marine-face': [0.572, 0.374, 0.043],
+    'bordeaux-face': [0.573, 0.374, 0.044],
+    'gris-clair-face': [0.574, 0.373, 0.043],
+    'noir-face': [0.576, 0.370, 0.046],
+    'vert-olive-face': [0.569, 0.375, 0.046],
+  },
+  '5-homme': {
+    'bleu-marine-face': [0.588, 0.381, 0.049],
+    'bordeaux-face': [0.589, 0.380, 0.055],
+    'gris-clair-face': [0.587, 0.381, 0.054],
+    'noir-face': [0.597, 0.380, 0.050],
+    'vert-olive-face': [0.591, 0.381, 0.054],
+  },
+  '6-femme': {
+    'bleu-marine-face': [0.602, 0.539, 0.055],
+    'bordeaux-face': [0.611, 0.540, 0.084],
+    'gris-clair-face': [0.601, 0.539, 0.057],
+    'noir-face': [0.613, 0.540, 0.055],
+    'vert-olive-face': [0.600, 0.539, 0.057],
+  },
+  '6-homme': {
+    'bleu-marine-face': [0.596, 0.560, 0.053],
+    'bordeaux-face': [0.590, 0.560, 0.058],
+    'gris-clair-face': [0.591, 0.561, 0.057],
+    'noir-face': [0.605, 0.561, 0.054],
+    'vert-olive-face': [0.595, 0.560, 0.058],
+  },
+  '7-femme': {
+    'bleu-marine-face': [0.560, 0.448, 0.047],
+    'bordeaux-face': [0.547, 0.448, 0.050],
+    'gris-clair-face': [0.555, 0.449, 0.050],
+    'noir-face': [0.571, 0.448, 0.047],
+    'vert-olive-face': [0.555, 0.449, 0.048],
+  },
+  '7-homme': {
+    'bleu-marine-face': [0.561, 0.435, 0.042],
+    'bordeaux-face': [0.581, 0.441, 0.114],
+    'gris-clair-face': [0.561, 0.435, 0.042],
+    'noir-face': [0.578, 0.435, 0.042],
+    'vert-olive-face': [0.560, 0.437, 0.044],
+  },
+  '8-accessoires': {
+    'bleu-marine-face': [0.504, 0.449, 0.087],
+    'bordeaux-face': [0.486, 0.449, 0.091],
+    'gris-clair-face': [0.509, 0.449, 0.090],
+    'noir-face': [0.515, 0.449, 0.091],
+    'vert-olive-face': [0.501, 0.449, 0.090],
+  },
+  '9-accessoires': {
+    'bleu-marine-face': [0.503, 0.438, 0.055],
+    'bordeaux-face': [0.504, 0.437, 0.056],
+    'gris-clair-face': [0.497, 0.436, 0.057],
+    'noir-face': [0.522, 0.436, 0.055],
+    'vert-olive-face': [0.508, 0.438, 0.055],
+  },
+};
+
 const logoCache = new Map();
 function loadLogo(url) {
   if (!logoCache.has(url)) {
@@ -100,8 +206,10 @@ function clearPrint(context, cx, cy, width, stature) {
   context.putImageData(region, x, y);
 }
 
-export async function renderBranding(canvas, photo, product, view, tier) {
-  const prints = (view === 'img' ? frontPrints : view === 'back' ? backPrints : {})[product];
+export async function renderBranding(canvas, photo, product, view, tier, color) {
+  const flatView = view === 'originalFront' ? 'face' : view === 'originalBack' ? 'dos' : null;
+  const flatPrint = flatView && flatPrints[product]?.[color + '-' + flatView];
+  const prints = flatView ? (flatPrint && [flatPrint]) : (view === 'img' ? frontPrints : backPrints)[product];
   if (!prints) return false;
   const logo = await loadLogo(artwork[tier]);
   const width = photo.naturalWidth;

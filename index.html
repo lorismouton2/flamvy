@@ -60,7 +60,8 @@
 
 .tier button{display:inline-flex;align-items:center;gap:8px;min-height:44px}
 .tier button img{width:37px;height:20px;object-fit:contain}
-.brand-photo{position:relative}
+.brand-photo{position:relative;background:#f4f1ed}
+.brand-photo[aria-busy="true"] .photo{visibility:hidden}
 .brand-layer{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
 .brand-layer[hidden]{display:none}
 
@@ -464,20 +465,22 @@ function detail(model,selected){
       <div class="thumbs" role="group" aria-label="Vues du produit">
         <button type="button" id="front" data-view="img" aria-pressed="true">Face</button>
         <button type="button" id="back" data-view="back" aria-pressed="false">Dos</button>
-        ${variant.originalFront?'<button type="button" data-view="originalFront" aria-pressed="false">Original de face</button>':''}
-        ${variant.originalBack?'<button type="button" data-view="originalBack" aria-pressed="false">Original de dos</button>':''}
+        ${variant.originalFront?'<button type="button" data-view="originalFront" aria-pressed="false">À plat · face</button>':''}
+        ${variant.originalBack?'<button type="button" data-view="originalBack" aria-pressed="false">À plat · dos</button>':''}
       </div>`;
     const photo=gallery.querySelector('#photo');
     const layer=gallery.querySelector('.brand-layer');
+    const frame=photo.parentElement;
+    const zoomTrigger=gallery.querySelector('.product-photo-zoom');
     const buttons=gallery.querySelectorAll('[data-view]');
-    const labels={img:'vue de face',back:'vue de dos',originalFront:'maquette originale de face',originalBack:'maquette originale de dos'};
+    const labels={img:'vue de face',back:'vue de dos',originalFront:'vue à plat de face',originalBack:'vue à plat de dos'};
     function refreshZoom(){
       zoomImage.width=photo.naturalWidth;
       zoomImage.height=photo.naturalHeight;
       zoomImage.src=layer.hidden?photo.src:layer.toDataURL();
       zoomImage.alt=photo.alt;
     }
-    gallery.querySelector('.product-photo-zoom').onclick=()=>{
+    zoomTrigger.onclick=()=>{
       refreshZoom();
       zoomDialog.showModal();
       zoomViewport.scrollTo(0,0);
@@ -491,15 +494,16 @@ function detail(model,selected){
       const version=tier;
       const request=++revision;
       layer.hidden=true;
+      frame.setAttribute('aria-busy','true');
+      zoomTrigger.disabled=true;
       const source=variant[view];
       if(photo.getAttribute('src')!==source) photo.src=source;
-      photo.alt=description+', '+labels[view]+(view.startsWith('original')?'':', gamme '+(version===1?'PREMIUM':'CORE'));
-      if(view.startsWith('original')) return;
+      photo.alt=description+', '+labels[view]+', gamme '+(version===1?'PREMIUM':'CORE');
       try{
         const [{renderBranding}]=await Promise.all([branding,photo.decode()]);
         if(request!==revision || !photo.isConnected) return;
         const drawing=document.createElement('canvas');
-        const rendered=await renderBranding(drawing,photo,model.key,view,version);
+        const rendered=await renderBranding(drawing,photo,model.key,view,version,colorSlugs[variant.color]);
         if(!rendered || request!==revision || !photo.isConnected) return;
         layer.width=drawing.width;
         layer.height=drawing.height;
@@ -508,6 +512,11 @@ function detail(model,selected){
         if(zoomDialog.open) refreshZoom();
       }catch{
         // The source photograph remains available if the marking cannot be drawn.
+      }finally{
+        if(request===revision){
+          frame.removeAttribute('aria-busy');
+          zoomTrigger.disabled=false;
+        }
       }
     };
     buttons.forEach(button=>button.onclick=()=>{
