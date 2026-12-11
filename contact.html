@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact — FLAMVY</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;color:#222;font:16px/1.5 system-ui,sans-serif}
+    main{max-width:640px;margin:auto;padding:32px 20px}
+    h1{margin:24px 0 8px;font-size:clamp(2rem,7vw,3rem)}
+    a{color:#a43b00;text-underline-offset:3px}
+    form[hidden]{display:none}
+    form{display:grid;gap:14px;margin:24px 0}
+    label{display:grid;gap:4px;font-weight:600}
+    input,textarea,button{font:inherit}
+    input,textarea{width:100%;padding:10px;border:1px solid #999;border-radius:4px}
+    textarea{resize:vertical}
+    button{justify-self:start;min-height:44px;padding:8px 20px;border:0;background:#111;color:#fff;cursor:pointer}
+    :focus-visible{outline:2px solid #a43b00;outline-offset:3px}
+    .address{overflow-wrap:anywhere}
+  </style>
+</head>
+<body>
+  <main>
+    <a href="/">← Retour à la collection FLAMVY</a>
+    <h1>Contact</h1>
+    <p>Pour une question sur FLAMVY, prépare ton message puis envoie-le depuis ta messagerie.</p>
+    <form id="contact-form" method="get" action="mailto:lorismouton2@icloud.com" hidden>
+      <label>Sujet <input name="subject" required maxlength="100"></label>
+      <label>Message <textarea name="body" rows="6" required maxlength="1500"></textarea></label>
+      <button type="submit">Ouvrir ma messagerie</button>
+    </form>
+    <p class="address">Tu peux aussi écrire à <a href="mailto:lorismouton2@icloud.com">lorismouton2@icloud.com</a>.</p>
+  </main>
+  <script>
+    const form=document.querySelector('#contact-form');
+    form.addEventListener('submit',event=>{
+      event.preventDefault();
+      const fields=new FormData(form);
+      const subject=encodeURIComponent('FLAMVY — '+fields.get('subject').trim());
+      const message=encodeURIComponent(fields.get('body').trim());
+      location.href=form.getAttribute('action')+'?subject='+subject+'&body='+message;
+    });
+    form.hidden=false;
+  </script>
+</body>
+</html>

@@ -30,7 +30,7 @@ function json(data, status = 200) {
   });
 }
 
-async function parseReview(request) {
+async function readJson(request) {
   const maxBytes = 8192;
   if (!request.body || Number(request.headers.get('Content-Length')) > maxBytes) return null;
   const reader = request.body.getReader();
@@ -47,25 +47,20 @@ async function parseReview(request) {
       buffer.set(value, length);
       length += value.length;
     }
-    const body = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(buffer.subarray(0, length)));
-    if (!body || typeof body.code !== 'string' || typeof body.comment !== 'string') return null;
-    const code = body.code.trim().toLowerCase();
-    const comment = body.comment.trim();
-    const rating = body.rating;
-    if (!/^[a-f0-9]{32}$/.test(code) || comment.length < 1 || comment.length > 1000 ||
-        !Number.isInteger(rating) || rating < 1 || rating > 5) return null;
-    return { code, comment, rating };
+    return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(buffer.subarray(0, length)));
   } catch {
     return null;
   }
 }
 
 export async function reviewResponse(request, db, url) {
-  const product = url.pathname.slice('/api/avis/'.length);
+  const path = url.pathname.slice('/api/avis/'.length);
+  const verification = path.endsWith('/verification');
+  const product = verification ? path.slice(0, -'/verification'.length) : path;
   if (!productKey.test(product)) return json({ message: 'Article introuvable.' }, 404);
 
   try {
-    if (request.method === 'GET') {
+    if (request.method === 'GET' && !verification) {
       await prepareDatabase(db);
       const published = `FROM product_reviews WHERE product = ? AND published_at IS NOT NULL AND hidden = 0`;
       const [totals, recent] = await db.batch([
@@ -82,20 +77,35 @@ export async function reviewResponse(request, db, url) {
       return json({ message: 'Format non pris en charge.' }, 415);
     }
 
-    const review = await parseReview(request);
-    if (!review) return json({ message: 'Vérifie le code, la note et le commentaire.' }, 400);
+    const body = await readJson(request);
+    const code = typeof body?.code === 'string' ? body.code.trim().toLowerCase() : '';
+    if (!/^[a-f0-9]{32}$/.test(code)) return json({ message: 'Vérifie ton code d’achat.' }, 400);
 
-    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(review.code));
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(code));
     const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+    const invalidCode = 'Ce code est invalide pour cet article ou a déjà été utilisé.';
+    const validPass = 'product = ? AND code_hash = ? AND published_at IS NULL AND hidden = 0';
 
     await prepareDatabase(db);
+    if (verification) {
+      const match = await db.prepare(`SELECT 1 FROM product_reviews WHERE ${validPass}`)
+        .bind(product, hash).first();
+      return match ? json({ message: 'Achat vérifié.' }) : json({ message: invalidCode }, 403);
+    }
+
+    const { rating } = body;
+    const comment = typeof body.comment === 'string' ? body.comment.trim() : '';
+    if (!comment || comment.length > 1000 || !Number.isInteger(rating) || rating < 1 || rating > 5) {
+      return json({ message: 'Vérifie la note et le commentaire.' }, 400);
+    }
+
     const result = await db.prepare(`UPDATE product_reviews
       SET rating = ?, comment = ?, published_at = ?
-      WHERE product = ? AND code_hash = ? AND published_at IS NULL AND hidden = 0`)
-      .bind(review.rating, review.comment, new Date().toISOString(), product, hash).run();
+      WHERE ${validPass}`)
+      .bind(rating, comment, new Date().toISOString(), product, hash).run();
 
     if (result.meta.changes !== 1) {
-      return json({ message: 'Ce code est invalide pour cet article ou a déjà été utilisé.' }, 403);
+      return json({ message: invalidCode }, 403);
     }
     return json({ message: 'Merci, ton avis a été publié.' }, 201);
   } catch {
