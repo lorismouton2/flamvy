@@ -26,8 +26,9 @@
 .front-hero{display:grid;grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);background:#171715;color:#fff}
 .front-copy{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:clamp(28px,5vw,76px)}
 .front-origin{margin:0 0 16px;color:#dedbd4;font-size:12px;font-weight:650;letter-spacing:.14em;text-transform:uppercase}
-.front-hero h1{margin:0;font-size:clamp(44px,7vw,104px);font-weight:850;line-height:.9;letter-spacing:-.08em}
-.front-hero img{display:block;width:100%;height:100%;min-height:320px;max-height:620px;object-fit:cover;object-position:50% 45%}
+.front-hero h1{width:min(100%,520px);margin:0;font-size:clamp(34px,6vw,88px);font-weight:850;line-height:1}
+.front-wordmark{display:block;width:100%;height:auto}
+.front-hero > img{display:block;width:100%;height:100%;min-height:320px;max-height:620px;object-fit:cover;object-position:50% 45%}
 .front-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
 .front-links a{display:inline-flex;min-height:44px;align-items:center;padding:0 16px;border:1px solid #fff;font-weight:650}
 .front-links a:first-child{background:#fff;color:#161616}
@@ -52,7 +53,7 @@
   .front-origin{margin-bottom:12px}
   .front-links{margin-top:20px}
   .front-links a{padding:0 12px;font-size:13px}
-  .front-hero img{min-height:0;height:auto;aspect-ratio:4/3}
+  .front-hero > img{min-height:0;height:auto;aspect-ratio:4/3}
   .front-card h3{gap:4px}
   .front-card h3 span{display:none}
 }
@@ -220,8 +221,8 @@ function home(){
   main.innerHTML=`
     <section class="front-hero" aria-labelledby="front-title">
       <div class="front-copy">
-        <p class="front-origin">Streetwear belge</p>
-        <h1 id="front-title">DROP 001</h1>
+        <p class="front-origin">DROP 001 · Streetwear belge</p>
+        <h1 id="front-title"><img class="front-wordmark" src="/media/flamvy-flamme.webp" width="960" height="315" alt="FLAMVY" fetchpriority="high"></h1>
         <div class="front-links">
           <a href="#Homme">Collection homme</a>
           <a href="#Femme">Collection femme</a>
